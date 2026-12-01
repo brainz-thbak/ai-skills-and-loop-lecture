@@ -7,8 +7,11 @@ description: >-
 language: ko
 source:
   title: 스킬과 피드백 루프로 품질 높이기
-  url: https://brainz-thbak.github.io/ai-skills-and-loop-lecture/
-  chapters: [2, 3, 4]
+  index: ./lecture/index.md
+  chapters:
+    - ./lecture/02-skill-protocol.md
+    - ./lecture/03-feedback-loop.md
+    - ./lecture/04-skill-evals.md
 ---
 
 # 스킬 설계와 평가 가이드
@@ -65,7 +68,7 @@ description: >-
 - 보고에 변경 대상, 실행한 검증, 확인하지 못한 항목을 적는다.
 ```
 
-[강의 2장 · 스킬 설계](https://brainz-thbak.github.io/ai-skills-and-loop-lecture/#chapter-02)
+[강의 2장 · 스킬 설계](./lecture/02-skill-protocol.md)
 
 ## 작업 중 검증 실패를 처리한다
 
@@ -81,7 +84,7 @@ description: >-
 
 예를 들어 타입 검사와 테스트가 통과했는데 실제 응답에 `avatarUrl`이 없다면, 핸들러가 받은 값과 조회 쿼리의 선택 필드를 확인한다. 쿼리에서 누락을 확인한 뒤 수정하고, 같은 경로에서 같은 검사로 다시 확인한다.
 
-[강의 3장 · 작업 중 피드백 루프](https://brainz-thbak.github.io/ai-skills-and-loop-lecture/#chapter-03)
+[강의 3장 · 작업 중 피드백 루프](./lecture/03-feedback-loop.md)
 
 ## 실사용 기록에서 다음 평가 기준을 찾는다
 
@@ -89,7 +92,7 @@ description: >-
 2. 기대한 행동에서 처음 벗어난 지점을 찾는다. 호출이 확인됐는데 잘못 멈췄다면 스킬 본문의 중단 규칙을 살핀다. 호출돼야 할 요청에서 빠지는 일이 반복되고 미호출을 확인했다면 `description`의 적용 범위를 점검한다.
 3. 반복되거나 영향이 큰 실패에 재현용 요청과 초기 저장소 상태, 독립 검사 기준을 만든다. 예를 들어 `lastLoginAt` 추가가 막혔다면 실제 응답에 기대한 값이 들어가고 새 필드의 테스트 기대값이 추가되며 기존 계약이 유지되는지를 검사한다. 같은 기준으로 스킬 변경 전후를 비교한다.
 
-[강의 4장 · 실사용 기록에서 평가 기준 찾기](https://brainz-thbak.github.io/ai-skills-and-loop-lecture/#skill-operations)
+[강의 4장 · 실사용 기록에서 평가 기준 찾기](./lecture/04-skill-evals.md#실사용-기록에서-다음-평가-기준을-찾습니다)
 
 ## 독립적인 평가로 스킬을 개선한다
 
@@ -119,4 +122,4 @@ description: >-
 | Invocation | 기대 발동 여부를 호출 이벤트와 대조한다. 직접 수집이 어려우면 스킬 고유 파일을 쓴 흔적을 보조 증거로 남긴다. 증거가 부족하면 미확인으로 둔다. |
 | Efficiency | 실행 기록의 토큰 사용량과 명령 횟수를 비교한다. 중도 중단과 작업 완료는 구분해서 해석한다. |
 
-[강의 4장 · 스킬 평가](https://brainz-thbak.github.io/ai-skills-and-loop-lecture/#chapter-04)
+[강의 4장 · 스킬 평가](./lecture/04-skill-evals.md)

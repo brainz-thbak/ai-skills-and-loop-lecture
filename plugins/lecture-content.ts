@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { Marked, type Tokens } from 'marked';
 import type { Plugin } from 'vite';
+import { buildLectureMarkdown, type SourceChapter } from './lecture-markdown.ts';
 
 // 페이지마다 지정한 원고 폴더의 *.md 를 파일 이름 순서대로 읽어 그 HTML의 자리표시자를 채운다.
 //   <!-- lecture:toc -->      목차 링크 (데스크톱·모바일 목차 양쪽)
@@ -114,15 +115,25 @@ function parseFrontmatter(file: string, raw: string): { meta: Record<string, str
   return { meta, body: raw.slice(m[0].length) };
 }
 
-function loadChapters(dir: string): Chapter[] {
+function loadSources(dir: string): SourceChapter[] {
   return readdirSync(dir)
     .filter((f) => f.endsWith('.md'))
     .sort()
     .map((file) => {
       const { meta, body } = parseFrontmatter(file, readFileSync(join(dir, file), 'utf8'));
       if (!meta.id || !meta.title) throw new Error(`${file}: id 와 title 이 필요합니다`);
-      return { id: meta.id, title: meta.title, num: meta.num, toc: meta.toc, html: marked.parse(body) as string };
+      return { file, meta, body };
     });
+}
+
+function loadChapters(dir: string): Chapter[] {
+  return loadSources(dir).map(({ meta, body }) => ({
+    id: meta.id ?? '',
+    title: meta.title ?? '',
+    num: meta.num,
+    toc: meta.toc,
+    html: marked.parse(body) as string,
+  }));
 }
 
 const tocLabel = (c: Chapter): string => c.toc ?? c.title;
@@ -150,16 +161,38 @@ function renderSections(chapters: Chapter[]): string {
     .join('\n');
 }
 
+// 원고 폴더를 장별 일반 마크다운으로 내보내는 설정. 결과는 사이트의 <out>/<원고 파일 이름> 에 놓인다.
+export type MarkdownExport = { dir: string; out: string; title: string };
+
 // pages: HTML 파일 이름 → 그 페이지의 원고 폴더. 목록에 없는 HTML은 그대로 둔다.
-export function lectureContent(pages: Record<string, string> = { 'index.html': 'content' }): Plugin {
+export function lectureContent(
+  pages: Record<string, string> = { 'index.html': 'content' },
+  markdown?: MarkdownExport,
+): Plugin {
   let root = process.cwd();
   const dirs = (): string[] => Object.values(pages).map((d) => resolve(root, d));
+  const markdownFiles = () =>
+    markdown ? buildLectureMarkdown(loadSources(resolve(root, markdown.dir)), markdown.title) : [];
   return {
     name: 'lecture-content',
     configResolved(config) {
       root = config.root;
     },
+    generateBundle() {
+      for (const f of markdownFiles()) {
+        this.emitFile({ type: 'asset', fileName: `${markdown?.out}/${f.fileName}`, source: f.source });
+      }
+    },
     configureServer(server) {
+      if (markdown) {
+        server.middlewares.use(`/${markdown.out}/`, (req, res, next) => {
+          const name = decodeURIComponent((req.url ?? '').split('?')[0] ?? '').replace(/^\//, '');
+          const file = markdownFiles().find((f) => f.fileName === name);
+          if (!file) return next();
+          res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+          res.end(file.source);
+        });
+      }
       for (const dir of dirs()) server.watcher.add(dir);
       const reload = (file: string) => {
         if (dirs().some((dir) => file.startsWith(dir))) server.ws.send({ type: 'full-reload' });

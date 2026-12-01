@@ -7,8 +7,11 @@ description: >-
 language: ko
 source:
   title: 스킬과 피드백 루프로 품질 높이기
-  url: https://brainz-thbak.github.io/ai-skills-and-loop-lecture/
-  chapters: [2, 3, 4]
+  index: ./lecture/index.md
+  chapters:
+    - ./lecture/02-skill-protocol.md
+    - ./lecture/03-feedback-loop.md
+    - ./lecture/04-skill-evals.md
 ---
 
 # 스킬 설계와 평가 상세 가이드
@@ -422,7 +425,7 @@ jq -c --arg id "$conversation_id" 'select(.conversation_id == $id)' \
 
 ## 강의에서 설계 근거를 확인한다
 
-- [강의 2장 · 스킬 설계](https://brainz-thbak.github.io/ai-skills-and-loop-lecture/#chapter-02)
-- [강의 3장 · 작업 중 피드백 루프](https://brainz-thbak.github.io/ai-skills-and-loop-lecture/#chapter-03)
-- [강의 4장 · 스킬 평가](https://brainz-thbak.github.io/ai-skills-and-loop-lecture/#chapter-04)
-- [강의 4장 · 실사용 기록에서 평가 기준 찾기](https://brainz-thbak.github.io/ai-skills-and-loop-lecture/#skill-operations)
+- [강의 2장 · 스킬 설계](./lecture/02-skill-protocol.md)
+- [강의 3장 · 작업 중 피드백 루프](./lecture/03-feedback-loop.md)
+- [강의 4장 · 스킬 평가](./lecture/04-skill-evals.md)
+- [강의 4장 · 실사용 기록에서 평가 기준 찾기](./lecture/04-skill-evals.md#실사용-기록에서-다음-평가-기준을-찾습니다)
