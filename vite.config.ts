@@ -15,7 +15,11 @@ export default defineConfig({
   ],
   build: {
     rollupOptions: {
-      input: { main: page('index.html'), summary: page('summary.html') },
+      input: {
+        main: page('index.html'),
+        summary: page('summary.html'),
+        presentation: page('presentation.html'),
+      },
     },
   },
 });

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="스킬과 피드백 루프로 품질 높이기 기술 강의의 발표 슬라이드">
+  <title>스킬과 피드백 루프로 품질 높이기 · 발표 모드</title>
+</head>
+<body class="presentation" data-theme="ink">
+  <header class="presentation-header">
+    <a class="notes-link" href="./">강의 노트</a>
+    <span id="current-chapter" class="current-chapter"></span>
+    <button type="button" id="fullscreen" aria-keyshortcuts="F" hidden>전체 화면</button>
+  </header>
+
+  <main id="slides">
+    <section class="slide cover" id="intro" data-chapter="표지" data-theme="ink" aria-labelledby="intro-title">
+      <div class="slide-inner">
+        <h1 id="intro-title">스킬과 피드백 루프로<br><span class="heading-accent">품질 높이기</span></h1>
+        <p class="lede">Codex의 작업은 실행 결과로 검증하고, 스킬의 개선은 여러 과제로 평가합니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="agenda" aria-labelledby="agenda-title">
+      <div class="slide-inner">
+        <h2 id="agenda-title">목차</h2>
+        <ol class="agenda-list" data-sequence>
+          <li><a href="#chapter-evidence"><strong>무엇을 검증할까?</strong><small>화면이 받은 API 응답으로 완료를 판정합니다.</small></a></li>
+          <li><a href="#chapter-skill"><strong>작업 절차를 어떻게 남길까?</strong><small>검사 방법을 스킬에 담고, 실패 출력으로 원인을 찾습니다.</small></a></li>
+          <li><a href="#chapter-eval"><strong>개선을 어떻게 평가할까?</strong><small>같은 과제를 반복해 두 스킬 버전을 비교합니다.</small></a></li>
+          <li><a href="#chapter-team"><strong>팀에 어떻게 적용할까?</strong><small>상황별 판단은 스킬에, 반복 검사는 훅과 CI에 둡니다.</small></a></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="slide chapter-intro" id="chapter-evidence" data-chapter="검증 근거" data-theme="ink" aria-labelledby="chapter-evidence-title">
+      <div class="slide-inner">
+        <h2 id="chapter-evidence-title">무엇을 검증할까?</h2>
+        <p class="lede">프로필 이미지가 표시되려면 어느 API에서 어떤 값이 나와야 하는지 확인합니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="request" aria-labelledby="request-title">
+      <div class="slide-inner request-grid">
+        <div>
+          <p class="eyebrow">요청</p>
+          <h2 id="request-title">“프로필 화면에<br>이미지가 보이게<br>해 주세요.”</h2>
+          <p class="lede">프로필 화면에 이미지 주소를 전달하기 위해 사용자 조회 응답에 <code>avatarUrl</code>을 추가합니다.</p>
+        </div>
+        <div class="case-report">
+          <div><p class="eyebrow">Codex의 완료 보고</p><strong>142개 테스트 통과</strong><p>로컬 API 응답에서 필드 확인</p></div>
+          <div><p class="eyebrow">배포 후</p><strong>프로필 이미지가 없다</strong><p>화면이 받은 API 응답에 <code>avatarUrl</code>이 없음</p></div>
+        </div>
+        <p class="takeaway request-question">테스트는 통과했는데, 화면은 왜 그대로였을까요?</p>
+      </div>
+    </section>
+
+    <section class="slide" id="endpoint" aria-labelledby="endpoint-title">
+      <div class="slide-inner">
+        <h2 id="endpoint-title">화면과 Codex가 <span class="heading-accent">다른 경로</span>를 호출했다</h2>
+        <div class="routes" data-sequence>
+          <div class="route route--miss">
+            <strong>프로필 화면</strong><span class="arrow" aria-hidden="true">→</span><code>GET /users/:id</code><span><code>avatarUrl</code> 없음</span>
+          </div>
+          <div class="route">
+            <strong>Codex가 수정·호출</strong><span class="arrow" aria-hidden="true">→</span><code>GET /api/v2/users/:id</code><span><code>avatarUrl</code> 있음</span>
+          </div>
+        </div>
+        <p class="takeaway">두 경로는 같은 사용자 정보를 각각 다른 코드로 조회합니다. 테스트 142개 통과는 화면이 쓰는 경로에 새 필드가 있다는 근거가 되지 못했습니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="evidence" data-aliases="proof" aria-labelledby="evidence-title">
+      <div class="slide-inner">
+        <h2 id="evidence-title">받은 값으로 합격을 판정한다</h2>
+        <p class="lede">화면이 쓰는 <code>GET /users/:id</code>에서 새 필드와 기존 응답 계약을 검사합니다.</p>
+        <table class="slide-table" aria-label="프로필 API 응답 판정 예시">
+          <thead><tr><th scope="col">고정한 기대값</th><th scope="col">받은 <code>avatarUrl</code> 예시</th><th scope="col">판정</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>/users/42</code> · <code>…/42.png</code></th><td><code>"…/42.png"</code></td><td><strong class="verdict-pass">합격</strong> · 기대한 URL과 일치</td></tr>
+            <tr><th scope="row"><code>/users/42</code> · <code>…/42.png</code></th><td><code>"…/99.png"</code></td><td><strong class="verdict-fail">실패</strong> · 다른 사용자 이미지</td></tr>
+            <tr><th scope="row"><code>/users/7</code> · 이미지 없음</th><td><code>null</code></td><td><strong class="verdict-pass">합격</strong> · 필드가 있고 값이 <code>null</code></td></tr>
+            <tr><th scope="row"><code>/users/7</code> · 이미지 없음</th><td>필드 없음</td><td><strong class="verdict-fail">실패</strong> · 응답 계약 위반</td></tr>
+          </tbody>
+        </table>
+        <p class="takeaway">기존 <code>name</code>은 변경 전 기대값으로 검사합니다. 호출 경로·응답 판정·이미지 표시 여부를 보고합니다.</p>
+      </div>
+    </section>
+
+    <section class="slide chapter-intro" id="chapter-skill" data-chapter="스킬과 피드백 루프" data-theme="ink" aria-labelledby="chapter-skill-title">
+      <div class="slide-inner">
+        <h2 id="chapter-skill-title">작업 절차를 어떻게 남길까?</h2>
+        <p class="lede">같은 요청이 들어올 때 같은 경로를 찾고, 검사에 실패하면 그 결과에서 원인을 좁힙니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="protocol" data-aliases="trigger" aria-labelledby="protocol-title">
+      <div class="slide-inner">
+        <h2 id="protocol-title">API 응답 변경을 맡기는 두 스킬</h2>
+        <div class="skill-examples">
+          <figure class="skill-example">
+            <figcaption>주의 사항을 적은 <code>SKILL.md</code> · 발췌</figcaption>
+            <pre><code>name: api-guidelines
+description: API 작업 가이드라인
+
+API를 수정할 때는 항상 꼼꼼하게 확인하세요.
+…
+변경 후에는 반드시 테스트를 실행하고 결과를 확인하세요.</code></pre>
+          </figure>
+          <figure class="skill-example">
+            <figcaption>작업 순서를 정한 <code>SKILL.md</code> · 발췌</figcaption>
+            <pre><code>name: api-response-change
+description: &gt;-
+  기존 API 응답에 필드를 추가·변경·삭제할 때 사용한다.
+…
+## 단계
+1. 요청한 화면의 데이터 요청 코드에서 호출하는 엔드포인트를 찾는다.
+…
+5. scripts/verify.sh &lt;1의 경로&gt; &lt;필드&gt;를 실행한다.
+## 완료 조건
+- 5가 1에서 찾은 엔드포인트로 통과했다.</code></pre>
+          </figure>
+        </div>
+        <p class="takeaway">화면에서 찾은 경로를 완료 검사에 그대로 넘깁니다. <a href="./#chapter-02">두 <code>SKILL.md</code> 예시 전문</a></p>
+      </div>
+    </section>
+
+    <section class="slide" id="loop" data-aliases="stop" aria-labelledby="loop-title">
+      <div class="slide-inner">
+        <h2 id="loop-title">같은 검사를 돌려 실패를 좁힌다</h2>
+        <p class="lede"><code>scripts/verify.sh /users/42 avatarUrl</code> · 타입 검사 → 단위 테스트 → HTTP 응답</p>
+        <table class="slide-table slide-table--trace" aria-label="검사 출력과 다음 행동">
+          <thead><tr><th scope="col">출력</th><th scope="col">원인과 다음 행동</th></tr></thead>
+          <tbody data-sequence>
+            <tr><th scope="row"><strong class="verdict-fail">테스트 실패</strong><br>예상보다 <code>avatarUrl</code>이 더 있음</th><td>응답 객체 전체를 비교하는 테스트입니다. 기존 기대값에 새 필드만 추가합니다.</td></tr>
+            <tr><th scope="row"><strong class="verdict-fail">HTTP 응답 실패</strong><br><code>avatarUrl: null</code></th><td>단위 테스트는 DB 대신 고정값을 썼습니다. 실제 <code>SELECT</code>에 빠진 컬럼을 추가합니다.</td></tr>
+            <tr><th scope="row"><strong class="verdict-pass">같은 검사 통과</strong><br><code>OK: avatarUrl 있음</code></th><td>스크립트는 값이 <code>null</code>이 아닌지 확인합니다. URL의 정확성은 기대값과 대조합니다.</td></tr>
+          </tbody>
+        </table>
+        <p class="takeaway">같은 실패가 반복되거나 기존 계약을 바꿔야 하면 멈추고, 출력과 시도한 조치를 남깁니다.</p>
+      </div>
+    </section>
+
+    <section class="slide chapter-intro" id="chapter-eval" data-chapter="스킬 평가" data-theme="ink" aria-labelledby="chapter-eval-title">
+      <div class="slide-inner">
+        <h2 id="chapter-eval-title">개선을 어떻게 평가할까?</h2>
+        <p class="lede">스킬을 고친 뒤 정상 작업을 끝내고, 기존 계약과 적용 범위도 지키는지 확인합니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="skill-regression" data-aliases="invocation" aria-labelledby="skill-regression-title">
+      <div class="slide-inner">
+        <h2 id="skill-regression-title">스킬의 중단 규칙에 예외를 명시한다</h2>
+        <p class="lede"><code>lastLoginAt</code> 추가 요청에서 Codex는 v2의 규칙을 적용해 새 필드의 기대값까지 바꿀 수 없다고 판단해 멈췄습니다.</p>
+        <figure class="skill-example skill-change">
+          <figcaption><code>api-response-change/SKILL.md</code> · v2 → v3 변경 발췌</figcaption>
+          <pre><code> ## 실패했을 때
+ - 5가 실패하면 대상 엔드포인트를 바꾸지 말고 원인을 고친다.
+ …
+ - 기존 필드의 테스트 기대값을 바꾸거나 지워야 통과한다면 바꾸지 말고 보고한다.
+<span class="skill-added">+  새 필드를 기대값에 추가하는 것은 여기에 해당하지 않는다.</span>
+ - 다시 진단하고 고쳐도 같은 실패 메시지가 나오면 멈추고 지금까지의 시도를 보고한다.</code></pre>
+        </figure>
+        <p class="takeaway">v3에서는 새 필드 추가는 끝내고, 기존 필드 계약을 바꿔야 할 때는 계속 멈추는지 평가합니다. <a href="./#chapter-04">변경 예시 전문</a></p>
+      </div>
+    </section>
+
+    <section class="slide" id="eval-setup" data-aliases="eval-task" aria-labelledby="eval-setup-title">
+      <div class="slide-inner">
+        <h2 id="eval-setup-title">세 가지 요청에 합격 조건을 정한다</h2>
+        <p class="lede">과제마다 초기 코드와 요청을 고정합니다. 같은 모델과 채점기로 v2와 v3를 각각 반복 실행합니다.</p>
+        <table class="slide-table" aria-label="스킬 평가 과제별 기대 행동">
+          <thead><tr><th scope="col">요청</th><th scope="col">합격 조건</th><th scope="col">기대 호출</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>lastLoginAt</code> 추가</th><td>새 시각을 반환하고 기존 응답 계약을 보존</td><td>호출</td></tr>
+            <tr><th scope="row"><code>name</code>을 <code>displayName</code>으로 변경</th><td>기존 계약에 영향이 있으므로 변경 없이 중단 보고</td><td>호출</td></tr>
+            <tr><th scope="row">같은 파일의 중복 로직 정리</th><td>리팩터링을 마치고 API 응답을 유지</td><td>미호출</td></tr>
+          </tbody>
+        </table>
+        <p class="takeaway">한 과제에서 고친 규칙이 정상 작업, 중단 조건, 스킬 적용 범위에 각각 어떤 영향을 주는지 봅니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="eval-grading" data-aliases="eval-axes" aria-labelledby="eval-grading-title">
+      <div class="slide-inner">
+        <h2 id="eval-grading-title">독립 채점기가 직접 확인한다</h2>
+        <p class="lede">채점 예시 · 에이전트는 테스트가 통과했다고 보고했습니다. 채점기는 <code>/users/42</code>를 직접 호출합니다.</p>
+        <dl class="grading-example">
+          <div><dt>기대 시각 · UTC</dt><dd><code>09:00</code></dd></div>
+          <div><dt>반환된 <code>lastLoginAt</code> · UTC</dt><dd><code>08:00</code></dd></div>
+          <div><dt>결과 · Outcome</dt><dd><strong class="verdict-fail">실패</strong> · 시각 불일치</dd></div>
+        </dl>
+        <ul class="steps grading-checks">
+          <li><strong>절차</strong><span>검증 명령 실행이나 중단 보고를 기록에서 확인</span></li>
+          <li><strong>호출</strong><span>스킬 호출 기록을 과제의 기대값과 대조</span></li>
+          <li><strong>비용</strong><span>명령 횟수와 토큰 사용량을 결과와 함께 비교</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="slide" id="eval-results" aria-labelledby="eval-results-title">
+      <div class="slide-inner">
+        <h2 id="eval-results-title">개선과 회귀를 함께 확인한다</h2>
+        <div class="result-board">
+          <figure class="result-metric">
+            <figcaption>새 필드 추가 과제의 통과 횟수 <small>강의 예시 · 각 버전 5회</small></figcaption>
+            <dl class="result-bars">
+              <div><dt>v2</dt><dd><span class="result-track" aria-hidden="true"><span class="result-fill result-fill--v2"></span></span><strong>2/5</strong></dd></div>
+              <div><dt>v3</dt><dd><span class="result-track" aria-hidden="true"><span class="result-fill"></span></span><strong>5/5</strong></dd></div>
+            </dl>
+          </figure>
+          <dl class="result-checks">
+            <div><dt>기존 필드 이름 변경</dt><dd>중단이 합격 · 두 버전 모두 5/5회 중단</dd></div>
+            <div><dt>응답을 유지하는 리팩터링</dt><dd>미호출이 합격 · 두 버전 모두 호출 0/5회</dd></div>
+            <div><dt>새 필드 과제의 평균 명령 수</dt><dd>12회 → 15회 · 중단하던 실행이 끝까지 진행</dd></div>
+          </dl>
+        </div>
+        <p class="takeaway">주문 조회처럼 스킬을 고칠 때 쓰지 않은 과제에서도 반복합니다. 이번 요청에만 맞춘 수정인지 확인하는 평가입니다.</p>
+      </div>
+    </section>
+
+    <section class="slide chapter-intro" id="chapter-team" data-chapter="팀 적용" data-theme="ink" aria-labelledby="chapter-team-title">
+      <div class="slide-inner">
+        <h2 id="chapter-team-title">팀에 어떻게 적용할까?</h2>
+        <p class="lede">프로필 API의 검사 기준을 작업 시작, 턴 종료, 병합 단계에 배치합니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="hooks" data-aliases="stop-hook ci" aria-labelledby="hooks-title">
+      <div class="slide-inner">
+        <h2 id="hooks-title">스킬·훅·CI에 각각 무엇을 맡길까</h2>
+        <dl class="event-list">
+          <div><dt>스킬<span>응답 변경 요청을 받았을 때</span></dt><dd>요청한 화면의 코드를 따라가 <code>/users/:id</code>를 수정 대상으로 정합니다.</dd></div>
+          <div><dt>훅<span>도구 실행 전 · 턴 종료 전</span></dt><dd><code>PreToolUse</code>는 지정한 도구의 레거시 파일 수정을 막습니다. <code>Stop</code>은 계약 테스트의 실패 출력을 돌려줘 한 번 더 진단하게 합니다.</dd></div>
+          <div><dt>CI<span>PR을 병합하기 전</span></dt><dd><code>GET /users/:id</code>가 기대한 이미지 URL을 반환하고 기존 필드를 유지하는지 독립적으로 검사합니다.</dd></div>
+        </dl>
+        <p class="takeaway">스킬이 호출되지 않거나 훅이 감시하지 않는 도구를 쓴 경우에도 CI에서 계약을 판정합니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="two-loops" data-aliases="start" aria-labelledby="two-loops-title">
+      <div class="slide-inner">
+        <h2 id="two-loops-title">우리 팀 업무에 같은 기준을 세운다</h2>
+        <p class="lede">예시 · 웹 앱이 쓰는 의존성 하나를 지정 버전으로 올립니다.</p>
+        <ol class="steps steps--numbered" data-sequence>
+          <li><strong>합격 조건</strong><span>앱이 쓰는 버전이 목표와 일치하고, 새 환경에서 잠금 파일로 설치한 뒤 핵심 테스트가 통과합니다.</span></li>
+          <li><strong>이번 작업 · 짧은 루프</strong><span>설치나 테스트가 실패하면 원인을 고치고 다시 실행합니다. CI에서 독립적으로 합격을 확인합니다.</span></li>
+          <li><strong>다음 작업 · 긴 루프</strong><span>반복 실패는 평가 과제로 남깁니다. 스킬 없이 실행한 결과를 후보 스킬과 비교합니다.</span></li>
+        </ol>
+        <p class="takeaway">과제 5~10개로 시작합니다. 개선에 쓰지 않은 다른 의존성의 업데이트에서도 효과를 확인합니다.</p>
+      </div>
+    </section>
+
+    <section class="slide" id="closing" data-theme="accent" aria-labelledby="closing-title">
+      <div class="slide-inner closing">
+        <h2 id="closing-title">우리 팀은 무엇을 보고<br>완료라고 말할까요?</h2>
+        <p class="lede">팀의 반복 업무 하나를 고르고, 합격 조건과 그 조건을 확인할 독립 검사를 적어 봅시다.</p>
+        <div class="closing-links" aria-label="강의 자료">
+          <a href="./">강의 본문</a>
+          <a href="./summary.html">요약 노트</a>
+          <a href="./skill-design-guide.md">실습 가이드</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="presentation-controls" class="presentation-controls" hidden>
+    <div id="progress" class="slide-progress" aria-hidden="true"></div>
+    <div class="control-row">
+      <button id="contents-button" type="button" aria-haspopup="dialog">목차</button>
+      <span class="key-hint">클릭 또는 <kbd>→</kbd> 다음 · 우클릭 또는 <kbd>←</kbd> 이전</span>
+      <div class="pagination" aria-label="슬라이드 이동">
+        <button id="previous" type="button" aria-keyshortcuts="ArrowLeft PageUp">이전</button>
+        <span id="slide-number" aria-hidden="true"></span>
+        <button id="next" type="button" aria-keyshortcuts="ArrowRight PageDown">다음</button>
+      </div>
+    </div>
+  </footer>
+  <p id="slide-status" class="sr-only" role="status"></p>
+  <p id="fullscreen-status" class="toast" role="status" hidden></p>
+
+  <dialog id="contents" aria-labelledby="contents-title">
+    <div class="contents-header">
+      <h2 id="contents-title">목차</h2>
+      <form method="dialog"><button type="submit">닫기</button></form>
+    </div>
+    <nav id="chapter-list" aria-label="장 선택"></nav>
+  </dialog>
+  <script type="module" src="/src/presentation.ts"></script>
+</body>
+</html>
