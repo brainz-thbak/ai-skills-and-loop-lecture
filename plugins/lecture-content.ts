@@ -207,9 +207,10 @@ export function lectureContent(
         const contentDir = pages[basename(ctx.filename)];
         if (!contentDir) return html;
         const chapters = loadChapters(resolve(root, contentDir));
+        const toc = renderToc(chapters);
         return html
-          .replaceAll('<!-- lecture:toc -->', renderToc(chapters))
-          .replace('<!-- lecture:sections -->', renderSections(chapters));
+          .replaceAll('<!-- lecture:toc -->', () => toc)
+          .replace('<!-- lecture:sections -->', () => renderSections(chapters));
       },
     },
   };
