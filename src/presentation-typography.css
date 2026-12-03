@@ -1,0 +1,116 @@
+:root {
+  /* Font families */
+  --font-family-web: "Pretendard Variable";
+  --font-family-text: var(--font-family-web), "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-family-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", var(--font-family-web), monospace;
+  --font-variant-numeric-aligned: tabular-nums;
+
+  /* Font weights */
+  --font-weight-regular: 400;
+  --font-weight-book: 450;
+  --font-weight-medium: 540;
+  --font-weight-semibold: 650;
+  --font-weight-strong: 680;
+  --font-weight-bold: 700;
+  --font-weight-heading: 720;
+  --font-weight-emphasis: 750;
+
+  /* Slide and cover text */
+  --font-size-body: clamp(1rem, 1.58vw, 1.65rem);
+  --font-size-slide-title: clamp(1.35rem, 2.55vw, 2.5rem);
+  --font-size-cover-title: clamp(2.4rem, 5.625vw, 6.75rem);
+  --font-size-cover-description: clamp(1.125rem, 1.875vw, 2rem);
+  --font-size-chapter-title: clamp(2.2rem, 4.65vw, 5.7rem);
+  --font-size-chapter-number: clamp(1.1rem, 1.7vw, 1.65rem);
+  --font-size-subheading: 1.1em;
+  --font-size-detail: .9em;
+  --font-size-body-compact: clamp(1rem, 1.4vw, 1.3rem);
+
+  /* Navigation and labels */
+  --font-size-navigation: .875rem;
+  --font-size-agenda-label: .74em;
+  --font-size-agenda-page: .85em;
+  --font-size-caption: .79em;
+  --font-size-flow-label: .88em;
+  --font-size-slide-counter: .81rem;
+  --font-size-toast: .9rem;
+  --font-size-contents: 1rem;
+  --font-size-contents-title: 1.25rem;
+  --font-size-chapter-label-compact: .72rem;
+
+  /* Code and tables */
+  --font-size-inline-code: .88em;
+  --font-size-terminal: .85em;
+  --font-size-line-flag: .8em;
+  --font-size-source-file: .72em;
+  --font-size-source-line: .87em;
+  --font-size-source-terminal: .76em;
+  --font-size-table: .84em;
+  --font-size-table-compact: .81em;
+
+  /* Request and API diagrams */
+  --font-size-profile-name: 1.25em;
+  --font-size-message: .91em;
+  --font-size-request-message: max(.875rem, .82em);
+  --font-size-request-message-heading: .92em;
+  --font-size-request-issue: 1em;
+  --font-size-request-issue-heading: .8em;
+  --font-size-request-issue-body: 1.08em;
+  --font-size-api-zone: .85em;
+  --font-size-api-endpoint: .96em;
+  --font-size-api-response: .76em;
+  --font-size-api-call: .74em;
+  --font-size-api-note: .78em;
+  --font-size-api-origin-heading: .82em;
+  --font-size-api-origin-step: .85em;
+  --font-size-api-node-compact: .85em;
+
+  /* Quality and skill examples */
+  --font-size-quality-detail: .88em;
+  --font-size-quality-path-label: .9em;
+  --font-size-quality-path-code: .98em;
+  --font-size-quality-path-detail: .93em;
+  --font-size-definition-pairs: .86em;
+  --font-size-skill-request: .79em;
+  --font-size-skill-code: clamp(.78rem, 1.92vh, 1.28rem);
+  --font-size-skill-improvement: .88em;
+  --font-size-trigger-code: clamp(.95rem, 1.35vw, 1.55rem);
+  --font-size-trigger-invocation: .9em;
+  --font-size-skill-files-body: clamp(.92rem, 1.23vw, 1.4rem);
+  --font-size-skill-tree: clamp(.875rem, 1.42vw, 1.6rem);
+  --font-size-skill-tree-optional: .83em;
+  --font-size-skill-card-title: clamp(1.25rem, 2vw, 2rem);
+  --font-size-skill-card-body: clamp(1rem, 1.45vw, 1.5rem);
+  --font-size-skill-card-filename: clamp(.78rem, 1.08vw, 1rem);
+  --font-size-skill-card-badge: .86em;
+
+  /* Evaluation and conclusion */
+  --font-size-console-command: .96em;
+  --font-size-trace-label: .9em;
+  --font-size-console-detail: .85em;
+  --font-size-trace: .9em;
+  --font-size-state-outcome: .88em;
+  --font-size-closing-question: clamp(1.65rem, 3.8vw, 3.75rem);
+  --font-size-closing-link: .8em;
+
+  /* Line height and letter spacing */
+  --line-height-body: 1.55;
+  --line-height-title: 1.25;
+  --letter-spacing-title: -.015em;
+  --line-height-cover: 1.22;
+  --letter-spacing-cover: -.018em;
+  --line-height-subheading: 1.35;
+  --letter-spacing-emphasis: -.01em;
+  --line-height-caption: 1.47;
+  --line-height-terminal: 1.56;
+  --line-height-source-file: 1.4;
+  --line-height-source-line: 1.38;
+  --line-height-source-terminal: 1.48;
+  --line-height-table: 1.48;
+  --line-height-skill-code: 1.17;
+  --line-height-trigger-code: 1.55;
+  --line-height-skill-overview: 1.45;
+  --line-height-skill-tree: 1.6;
+  --line-height-skill-card-title: 1.24;
+  --line-height-chapter-label-compact: 1.2;
+}
