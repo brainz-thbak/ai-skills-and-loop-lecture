@@ -79,9 +79,9 @@
   --font-size-skill-files-body: clamp(.92rem, 1.23vw, 1.4rem);
   --font-size-skill-tree: clamp(.875rem, 1.42vw, 1.6rem);
   --font-size-skill-tree-optional: .83em;
-  --font-size-skill-card-title: clamp(1.25rem, 2vw, 2rem);
-  --font-size-skill-card-body: clamp(1rem, 1.45vw, 1.5rem);
-  --font-size-skill-card-filename: clamp(.78rem, 1.08vw, 1rem);
+  --font-size-skill-card-title: clamp(1.125rem, 1.7vw, 1.75rem);
+  --font-size-skill-card-body: clamp(1rem, 1.5vw, 1.4rem);
+  --font-size-skill-card-filename: clamp(.875rem, 1.18vw, 1.1rem);
   --font-size-skill-card-badge: .86em;
 
   /* Evaluation and conclusion */

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Caption, ChapterCover, CodeBlock, Columns, Flow, Message, Panel, ProfilePreview, Slide, SlideTable,
 } from './slide-ui.tsx';
+import { SkillFilesSlide } from './skill-files-slide.tsx';
 
 export function Slides({ agenda }: { agenda?: ReactNode }) {
   return (
@@ -304,61 +305,7 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
         </Columns>
       </Slide>
 
-      <Slide id="skill-files" aliases="skill-boundaries" title="스킬 폴더에 둘 것">
-        <Columns className="skill-files-layout">
-          <CodeBlock className="skill-tree" aria-label="api-response-change 스킬의 파일 트리">{`.agents/skills/api-response-change/
-├── `}<span className="skill-tree-label" data-file="instructions">SKILL.md</span>{`
-├── `}<span className="skill-tree-label" data-file="scripts">scripts/</span>{`
-│   └── verify.sh
-├── `}<span className="skill-tree-label" data-file="references">references/</span>{`
-│   └── compatibility.md
-├── `}<span className="skill-tree-optional">(선택)</span> <span className="skill-tree-label" data-file="assets">assets/</span>{`
-└── `}<span className="skill-tree-optional">(선택)</span> <span className="skill-tree-label" data-file="agents">agents/</span>{`
-    └── openai.yaml`}</CodeBlock>
-          <div className="stack skill-file-notes">
-            <Panel as="section" className="skill-file-note" step={1}>
-              <header className="skill-note-heading">
-                <h3>작업 절차</h3>
-                <div className="skill-note-meta"><code>SKILL.md</code></div>
-              </header>
-              <p>선택된 스킬의 작업 순서·완료 조건·부속 파일 사용 시점을 읽습니다.</p>
-            </Panel>
-            <Panel as="section" className="skill-file-note" step={2}>
-              <header className="skill-note-heading">
-                <h3>반복 검증</h3>
-                <div className="skill-note-meta"><code>scripts/</code></div>
-              </header>
-              <p>타입 검사, 단위 테스트, 실제 응답 확인을 같은 순서로 실행합니다.</p>
-            </Panel>
-            <Panel as="section" className="skill-file-note" step={3}>
-              <header className="skill-note-heading">
-                <h3>필요할 때 읽는 기준</h3>
-                <div className="skill-note-meta"><code>references/</code></div>
-              </header>
-              <p>기존 필드의 이름·타입·<code>null</code> 허용 여부를 바꿀 때 호환성 기준을 확인합니다.</p>
-            </Panel>
-            <Columns className="skill-optional-files" step={4}>
-              <Panel as="section" className="skill-file-note">
-                <header className="skill-note-heading">
-                  <h3>결과물 양식</h3>
-                  <div className="skill-note-meta"><code>assets/</code></div>
-                </header>
-                <p>완료 보고 양식을 재사용합니다.</p>
-              </Panel>
-              <Panel as="section" className="skill-file-note">
-                <header className="skill-note-heading">
-                  <h3>스킬 설정</h3>
-                  <div className="skill-note-meta">
-                    <code>agents/</code>
-                    <span className="skill-codex-badge">Codex 전용</span>
-                  </div>
-                </header>
-                <p><code>openai.yaml</code>에 표시 이름, 호출 정책, MCP 도구를 지정합니다.</p>
-              </Panel>
-            </Columns>
-          </div>
-        </Columns>
-      </Slide>
+      <SkillFilesSlide />
 
       <ChapterCover id="chapter-loop" number="3장" title="피드백 루프는 단순한 재시도가 아닙니다" />
 
