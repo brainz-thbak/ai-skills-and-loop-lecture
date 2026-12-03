@@ -1,24 +1,6 @@
-import './style.css';
-
-// #source 의 .doc-section 을 A4 시트(.sheet)로 나눠 담는다.
-// 섹션마다 새 시트에서 시작하고, 넘치는 블록은 다음 시트로 보낸다.
-// 문단·목록·표·코드는 시트 경계에서 쪼갤 수 있고, 그 밖의 블록(그림)은 통째로 옮긴다.
-// JS 가 꺼져 있으면 #source 가 한 장의 긴 종이로 그대로 보인다.
-const DOC_TITLE = document.body.dataset.docTitle ?? '스킬과 피드백 루프로 품질 높이기';
 const SHEET_PX = (210 * 96) / 25.4;
 const MIN_LINES = 2;
 const MIN_CODE_LINES = 3;
-
-function byId<T extends HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} 가 없습니다`);
-  return el as T;
-}
-
-const sheetsEl = byId('sheets');
-const source = byId('source');
-const pageCount = byId('page-count');
-const progress = byId('reading-progress');
 
 function overflows(body: HTMLElement): boolean {
   const last = body.lastElementChild;
@@ -26,14 +8,14 @@ function overflows(body: HTMLElement): boolean {
   return last.getBoundingClientRect().bottom > body.getBoundingClientRect().bottom + 0.5;
 }
 
-function newSheet(section: HTMLElement): HTMLElement {
+function newSheet(sheets: HTMLElement, section: HTMLElement, title: string): HTMLElement {
   const sheet = document.createElement('section');
   sheet.className = 'sheet';
   if (section.classList.contains('doc-section--cover')) sheet.classList.add('sheet--cover');
 
   const head = document.createElement('header');
   head.className = 'sheet-head';
-  for (const text of [DOC_TITLE, section.dataset.running ?? '']) {
+  for (const text of [title, section.dataset.running ?? '']) {
     const span = document.createElement('span');
     span.textContent = text;
     head.append(span);
@@ -49,7 +31,7 @@ function newSheet(section: HTMLElement): HTMLElement {
   foot.append(no);
 
   sheet.append(head, body, foot);
-  sheetsEl.append(sheet);
+  sheets.append(sheet);
   return body;
 }
 
@@ -178,8 +160,8 @@ function flagOverflow(body: HTMLElement): void {
   body.closest('.sheet')?.classList.add('sheet--overflow');
 }
 
-function paginateSection(section: HTMLElement): void {
-  let body = newSheet(section);
+function paginateSection(section: HTMLElement, addSheet: () => HTMLElement): void {
+  let body = addSheet();
 
   const place = (block: HTMLElement): void => {
     body.append(block);
@@ -187,7 +169,7 @@ function paginateSection(section: HTMLElement): void {
 
     const rest = trySplit(block, body);
     if (rest) {
-      body = newSheet(section);
+      body = addSheet();
       place(rest);
       return;
     }
@@ -204,13 +186,13 @@ function paginateSection(section: HTMLElement): void {
       return;
     }
 
-    body = newSheet(section);
+    body = addSheet();
     body.append(...carry);
     if (!overflows(body)) return;
 
     const rest2 = trySplit(block, body);
     if (rest2) {
-      body = newSheet(section);
+      body = addSheet();
       place(rest2);
     } else {
       flagOverflow(body);
@@ -221,77 +203,26 @@ function paginateSection(section: HTMLElement): void {
     // <div class="page-break"></div> 는 표시만 하고 시트에 담지 않는다.
     if (block.classList.contains('page-break')) {
       block.remove();
-      if (body.childElementCount > 0) body = newSheet(section);
+      if (body.childElementCount > 0) body = addSheet();
       continue;
     }
     place(block);
   }
 }
 
-function fitSheets(): void {
+export function fitSheets(sheetsEl: HTMLElement): void {
   const available = sheetsEl.parentElement?.clientWidth ?? SHEET_PX;
   sheetsEl.style.setProperty('--sheet-zoom', Math.min(1, available / SHEET_PX).toFixed(4));
 }
 
-async function paginate(): Promise<void> {
-  await document.fonts.ready;
-  for (const section of [...source.children] as HTMLElement[]) paginateSection(section);
+// 글꼴이 준비된 시점에 실제 레이아웃을 재서 원고를 A4 시트로 나눈다.
+export function paginateNotes(sheets: HTMLElement, source: HTMLElement, title: string): number {
+  for (const section of Array.from(source.children)) {
+    if (section instanceof HTMLElement) paginateSection(section, () => newSheet(sheets, section, title));
+  }
   source.remove();
 
-  const sheets = [...sheetsEl.querySelectorAll<HTMLElement>('.sheet')];
-  sheets.forEach((sheet, i) => {
-    const no = sheet.querySelector('.sheet-no');
-    if (no) no.textContent = `${i + 1} / ${sheets.length}`;
-  });
-  pageCount.textContent = `A4 · ${sheets.length}쪽`;
-  fitSheets();
-  document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
-  refreshReadingState();
+  const pages = sheets.querySelectorAll('.sheet-no');
+  pages.forEach((page, index) => { page.textContent = `${index + 1} / ${pages.length}`; });
+  return pages.length;
 }
-
-// 읽기 진행 바와 목차 하이라이트
-const tocEntries = [...document.querySelectorAll<HTMLAnchorElement>('.toc a[data-target]')];
-
-function refreshReadingState(): void {
-  const root = document.documentElement;
-  const maxScroll = Math.max(1, root.scrollHeight - innerHeight);
-  progress.style.width = `${Math.min(100, Math.max(0, (scrollY / maxScroll) * 100))}%`;
-
-  let index = 0;
-  tocEntries.forEach((a, i) => {
-    const target = a.dataset.target ? document.getElementById(a.dataset.target) : null;
-    if (target && target.getBoundingClientRect().top < 145) index = i;
-  });
-  tocEntries.forEach((a, i) => a.classList.toggle('active', i === index));
-}
-
-addEventListener('scroll', refreshReadingState, { passive: true });
-addEventListener('resize', () => {
-  fitSheets();
-  refreshReadingState();
-});
-
-byId('print-action').addEventListener('click', () => window.print());
-
-// 페이지 나눔이 코드 패널을 복제하므로 버튼마다 붙이지 않고 문서에서 위임받는다.
-document.addEventListener('click', async (event) => {
-  const button = (event.target as Element | null)?.closest<HTMLButtonElement>('.copy-code');
-  const panel = button?.closest<HTMLElement>('.code-panel');
-  if (!button || !panel) return;
-  const group = panel.dataset.codeGroup;
-  const panels = group
-    ? [...document.querySelectorAll<HTMLElement>(`.code-panel[data-code-group="${group}"]`)]
-    : [panel];
-  const code = panels
-    .map((p) => (p.querySelector<HTMLElement>('pre code')?.innerText ?? '').replace(/\n$/, ''))
-    .join('\n');
-  try {
-    await navigator.clipboard.writeText(code);
-    button.textContent = '복사됨';
-    setTimeout(() => (button.textContent = '복사'), 1500);
-  } catch {
-    button.textContent = '선택하여 복사';
-  }
-});
-
-void paginate();

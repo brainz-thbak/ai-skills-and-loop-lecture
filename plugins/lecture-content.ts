@@ -1,13 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { Marked, type Tokens } from 'marked';
+import { createElement } from 'react';
+import { renderToStaticMarkup, renderToString } from 'react-dom/server';
 import type { Plugin } from 'vite';
+import { Notes, NotesCover } from '../src/notes-app.tsx';
 import { buildLectureMarkdown, type SourceChapter } from './lecture-markdown.ts';
 
-// 페이지마다 지정한 원고 폴더의 *.md 를 파일 이름 순서대로 읽어 그 HTML의 자리표시자를 채운다.
-//   <!-- lecture:toc -->      목차 링크 (데스크톱·모바일 목차 양쪽)
-//   <!-- lecture:sections --> 각 장의 <section class="doc-section">
-//
 // md 파일 머리말:
 //   id     h2 의 id 이자 목차 앵커 (필수)
 //   title  h2 제목 (필수)
@@ -138,22 +137,13 @@ function loadChapters(dir: string): Chapter[] {
 
 const tocLabel = (c: Chapter): string => c.toc ?? c.title;
 
-function renderToc(chapters: Chapter[]): string {
-  return chapters
-    .map(
-      (c) =>
-        `<a data-target="${c.id}" href="#${c.id}"><span class="toc-num">${c.num ?? ''}</span>${escapeHtml(tocLabel(c))}</a>`,
-    )
-    .join('');
-}
-
 function renderSections(chapters: Chapter[]): string {
   return chapters
     .map((c) => {
       const running = c.num ? `${c.num} · ${tocLabel(c)}` : tocLabel(c);
       const index = c.num ? `<span class="chapter-index">${c.num}</span> ` : '';
       return (
-        `<section class="doc-section" data-running="${escapeHtml(running)}">\n` +
+        `<section class="doc-section" data-running="${escapeHtml(running)}" data-toc="${escapeHtml(tocLabel(c))}">\n` +
         `<h2 class="chapter-title" id="${c.id}">${index}${escapeHtml(c.title)}</h2>\n` +
         `${c.html}</section>`
       );
@@ -163,14 +153,14 @@ function renderSections(chapters: Chapter[]): string {
 
 // 원고 폴더를 장별 일반 마크다운으로 내보내는 설정. 결과는 사이트의 <out>/<원고 파일 이름> 에 놓인다.
 export type MarkdownExport = { dir: string; out: string; title: string };
+type NotesPage = { dir: string; summary: boolean };
 
-// pages: HTML 파일 이름 → 그 페이지의 원고 폴더. 목록에 없는 HTML은 그대로 둔다.
 export function lectureContent(
-  pages: Record<string, string> = { 'index.html': 'content' },
+  pages: Record<string, NotesPage>,
   markdown?: MarkdownExport,
 ): Plugin {
   let root = process.cwd();
-  const dirs = (): string[] => Object.values(pages).map((d) => resolve(root, d));
+  const dirs = (): string[] => Object.values(pages).map(({ dir }) => resolve(root, dir));
   const markdownFiles = () =>
     markdown ? buildLectureMarkdown(loadSources(resolve(root, markdown.dir)), markdown.title) : [];
   return {
@@ -204,13 +194,20 @@ export function lectureContent(
     transformIndexHtml: {
       order: 'pre',
       handler(html, ctx) {
-        const contentDir = pages[basename(ctx.filename)];
-        if (!contentDir) return html;
-        const chapters = loadChapters(resolve(root, contentDir));
-        const toc = renderToc(chapters);
-        return html
-          .replaceAll('<!-- lecture:toc -->', () => toc)
-          .replace('<!-- lecture:sections -->', () => renderSections(chapters));
+        const page = pages[basename(ctx.filename)];
+        if (!page) return html;
+        const chapters = loadChapters(resolve(root, page.dir));
+        const cover = renderToStaticMarkup(createElement(NotesCover, { summary: page.summary }));
+        const sourceHtml = `<div class="source" id="source">${cover}${renderSections(chapters)}</div>`;
+        return html.replace('<!-- lecture:notes -->', () => renderToString(createElement(Notes, {
+          summary: page.summary,
+          sourceHtml,
+          chapters: chapters.map((chapter) => ({
+            id: chapter.id,
+            number: chapter.num ?? '',
+            label: tocLabel(chapter),
+          })),
+        })));
       },
     },
   };

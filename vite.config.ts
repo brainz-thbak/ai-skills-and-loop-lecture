@@ -1,6 +1,10 @@
 import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { defineConfig } from 'vite';
 import { lectureContent } from './plugins/lecture-content.ts';
+import { Presentation } from './src/presentation-app.tsx';
 
 const page = (name: string): string => fileURLToPath(new URL(name, import.meta.url));
 
@@ -8,13 +12,25 @@ const page = (name: string): string => fileURLToPath(new URL(name, import.meta.u
 export default defineConfig({
   base: './',
   plugins: [
+    react(),
     lectureContent(
-      { 'index.html': 'content', 'summary.html': 'content-summary' },
+      {
+        'index.html': { dir: 'content', summary: false },
+        'summary.html': { dir: 'content-summary', summary: true },
+      },
       { dir: 'content', out: 'lecture', title: '스킬과 피드백 루프로 품질 높이기' },
     ),
+    {
+      name: 'lecture-presentation',
+      transformIndexHtml(html) {
+        return html.replace('<!-- lecture:slides -->', () =>
+          renderToString(createElement(Presentation)),
+        );
+      },
+    },
   ],
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       input: {
         main: page('index.html'),
         summary: page('summary.html'),
