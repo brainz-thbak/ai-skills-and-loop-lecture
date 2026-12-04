@@ -1,5 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
+import hljs from 'highlight.js/lib/core';
+import bash from 'highlight.js/lib/languages/bash';
+import ini from 'highlight.js/lib/languages/ini';
+import json from 'highlight.js/lib/languages/json';
+import markdown from 'highlight.js/lib/languages/markdown';
+import python from 'highlight.js/lib/languages/python';
+import typescript from 'highlight.js/lib/languages/typescript';
+import yaml from 'highlight.js/lib/languages/yaml';
 import { Marked, type Tokens } from 'marked';
 import { createElement } from 'react';
 import { renderToStaticMarkup, renderToString } from 'react-dom/server';
@@ -40,14 +48,37 @@ const CODE_LABELS: Record<string, string> = {
 const escapeHtml = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// diff 는 줄마다 블록 span 으로 감싸 추가(+)·삭제(-) 줄에 배경을 칠한다.
-// 줄바꿈 문자를 넣지 않으므로 복사 버튼은 innerText 로 줄을 복원한다.
-function renderDiff(text: string): string {
-  return text
+for (const [name, language] of Object.entries({ bash, ini, json, markdown, python, typescript, yaml })) {
+  hljs.registerLanguage(name, language);
+}
+
+// 코드는 한 줄을 블록 span(.code-line) 하나로 감싼다. 페이지 나눔은 이 span 단위로 코드를 쪼개고,
+// 복사 버튼은 .code-line 의 글자를 줄바꿈으로 이어 붙인다.
+// 여러 줄에 걸친 강조 span 은 줄 끝에서 닫고 다음 줄 앞에서 다시 연다.
+// diff 는 강조 대신 추가(+)·삭제(-) 줄에 색을 칠한다.
+function renderCode(text: string, language: string): string {
+  if (language === 'diff') {
+    return text
+      .split('\n')
+      .map((line) => {
+        const kind = line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : 'ctx';
+        return `<span class="code-line diff-${kind}">${escapeHtml(line)}</span>`;
+      })
+      .join('');
+  }
+  const html = hljs.getLanguage(language)
+    ? hljs.highlight(text, { language, ignoreIllegals: true }).value
+    : escapeHtml(text);
+  const open: string[] = [];
+  return html
     .split('\n')
     .map((line) => {
-      const kind = line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : 'ctx';
-      return `<span class="diff-line diff-${kind}">${escapeHtml(line) || ' '}</span>`;
+      const reopened = open.join('');
+      for (const [tag] of line.matchAll(/<span[^>]*>|<\/span>/g)) {
+        if (tag === '</span>') open.pop();
+        else open.push(tag);
+      }
+      return `<span class="code-line">${reopened}${line}${'</span>'.repeat(open.length)}</span>`;
     })
     .join('');
 }
@@ -85,11 +116,10 @@ const marked = new Marked({
     code({ text, lang }: Tokens.Code) {
       const [language = 'text', ...rest] = (lang ?? '').trim().split(/\s+/);
       const label = rest.join(' ') || CODE_LABELS[language] || language;
-      const body = language === 'diff' ? renderDiff(text) : `${escapeHtml(text)}\n`;
-      return (
+            return (
         `<div class="code-panel"><div class="code-header"><span>${escapeHtml(label)}</span>` +
         `<button aria-label="코드 복사" class="copy-code" type="button">복사</button></div>` +
-        `<pre class="code-block"><code class="language-${escapeHtml(language)}">${body}</code></pre></div>\n`
+        `<pre class="code-block"><code class="language-${escapeHtml(language)}">${renderCode(text, language)}</code></pre></div>\n`
       );
     },
   },

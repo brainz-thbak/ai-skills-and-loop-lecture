@@ -1,3 +1,5 @@
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
 /* --------------------------------------------------------------------------
    Lecture Notes | A4 sheet preview
    화면의 각 .sheet 가 인쇄 시 A4 한 장과 1:1 로 대응한다.
@@ -27,7 +29,8 @@
   --base-font: 14px;
   --article-leading: 1.78;
   --font-sans: "Pretendard", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  --font-mono: "SFMono-Regular", "Cascadia Code", Consolas, "Noto Sans Mono", monospace;
+  /* 영문·기호는 JetBrains Mono 로 정렬을 지키고, JetBrains Mono 에 없는 한글은 Pretendard 로 그린다. */
+  --font-mono: "JetBrains Mono Variable", "Pretendard Variable", monospace;
 }
 *,*::before,*::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 32px; }
@@ -124,15 +127,29 @@ th { padding:9px 11px 8px; background:#edf3f2; color:#334a50; font-weight:800; b
 td { padding:9px 11px; vertical-align:top; border-bottom:1px solid #e7eceb; word-break:keep-all; }
 tr:last-child td { border-bottom:0; }
 tr:nth-child(even) td { background:rgba(247,249,248,.7); }
-.code-panel { border:1px solid #d9e4e3; margin:16px 0 20px; border-radius:6px; overflow:hidden; background:#f4f8f7; }
-.code-header { display:flex; justify-content:space-between; align-items:center; min-height:32px; padding:5px 12px; border-bottom:1px solid #dce7e4; font-size:10px; font-weight:800; letter-spacing:.045em; color:#637d80; }
-.copy-code { background:transparent; border:1px solid #cadad7; border-radius:4px; padding:2px 8px; cursor:pointer; color:#577478; font-size:10px; }
-.code-panel.is-continued .code-header span::after { content:" (계속)"; font-weight:600; color:var(--faint); }
-.copy-code:hover { color:var(--accent); background:#e5f1ee; }
-pre.code-block { overflow:hidden; margin:0; padding:14px 16px; font-family:var(--font-mono); font-size:11.5px; line-height:1.65; color:#25424b; tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere; }
-.diff-line { display:block; margin:0 -16px; padding:0 16px; }
-.diff-add { background:#e3f2e8; color:#1f6440; }
-.diff-del { background:#f8e6e3; color:#8f3b2c; }
+/* 코드 패널의 배경과 구문 색은 발표 모드의 .terminal 과 같은 값을 쓴다. */
+.code-panel {
+  --terminal:#233129; --terminal-text:#f0f3e8; --terminal-muted:#a3b2a4; --terminal-add:#c6e9a8; --terminal-remove:#ffc3b6;
+  --syntax-keyword:#d9baff; --syntax-call:#a8d8ff; --syntax-type:#f5cf8f; --syntax-string:#b4e4b8; --syntax-property:#f6b997;
+  margin:16px 0 20px; border-radius:6px; overflow:hidden; background:var(--terminal);
+}
+.code-header { display:flex; justify-content:space-between; align-items:center; min-height:32px; padding:5px 12px; border-bottom:1px solid rgba(240,243,232,.12); font-size:10px; font-weight:800; letter-spacing:.045em; color:var(--terminal-muted); }
+.copy-code { background:transparent; border:1px solid rgba(240,243,232,.22); border-radius:4px; padding:2px 8px; cursor:pointer; color:var(--terminal-muted); font-size:10px; }
+.code-panel.is-continued .code-header span::after { content:" (계속)"; font-weight:600; }
+.copy-code:hover { color:var(--terminal-text); background:rgba(240,243,232,.08); }
+pre.code-block { overflow:hidden; margin:0; padding:14px 16px; font-family:var(--font-mono); font-size:11.5px; line-height:1.65; color:var(--terminal-text); tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere; }
+pre.code-block code { font:inherit; }
+.code-line { display:block; min-height:1lh; margin:0 -16px; padding:0 16px; }
+.diff-add { background:rgba(198,233,168,.1); color:var(--terminal-add); }
+.diff-del { background:rgba(255,195,182,.1); color:var(--terminal-remove); }
+.hljs-keyword, .hljs-literal, .hljs-section { color:var(--syntax-keyword); }
+.hljs-title, .hljs-built_in { color:var(--syntax-call); }
+.hljs-type, .hljs-number, .hljs-title.class_, .language-ts .hljs-built_in { color:var(--syntax-type); }
+.hljs-string, .hljs-regexp, .hljs-code { color:var(--syntax-string); }
+.hljs-attr, .hljs-property, .hljs-variable, .hljs-bullet { color:var(--syntax-property); }
+.hljs-comment, .hljs-meta, .hljs-quote { color:var(--terminal-muted); }
+.hljs-strong { font-weight:700; }
+.hljs-emphasis { font-style:italic; }
 code:not(pre code) { font:.87em var(--font-mono); color:#1e5862; background:#eaf2ef; padding:.14em .32em; border-radius:3px; white-space:normal; }
 .cite { font:.75em var(--font-mono); font-weight:700; color:#227077; text-decoration:none; white-space:nowrap; padding:0 1px; }
 .cite:hover { text-decoration:underline; }

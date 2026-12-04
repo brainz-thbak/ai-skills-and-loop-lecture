@@ -82,7 +82,7 @@ export function Notes({ summary, sourceHtml, chapters }: NotesProps) {
       ? [...sheets.current.querySelectorAll<HTMLElement>(`.code-panel[data-code-group="${group}"]`)]
       : [panel];
     const code = panels
-      .map((part) => (part.querySelector<HTMLElement>('pre code')?.innerText ?? '').replace(/\n$/, ''))
+      .flatMap((part) => [...part.querySelectorAll('.code-line')].map((line) => line.textContent ?? ''))
       .join('\n');
     try {
       await navigator.clipboard.writeText(code);

@@ -107,20 +107,14 @@ function splitTable(wrap: HTMLElement, body: HTMLElement): HTMLElement | null {
   return rest;
 }
 
-const escapeHtml = (s: string): string =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
 // 코드 패널은 줄 단위로 쪼갠다. 쪼개진 조각은 data-code-group 으로 묶여 복사 버튼이 전체를 복사한다.
 let codeGroupSeq = 0;
 function splitCode(panel: HTMLElement, body: HTMLElement): HTMLElement | null {
   const code = panel.querySelector<HTMLElement>('pre code');
   if (!code) return null;
-  const isDiff = code.querySelector('.diff-line') !== null;
-  const lines = isDiff
-    ? [...code.children].map((el) => el.outerHTML)
-    : (code.textContent ?? '').replace(/\n$/, '').split('\n').map(escapeHtml);
+  const lines = [...code.querySelectorAll<HTMLElement>('.code-line')];
   if (lines.length < MIN_CODE_LINES * 2) return null;
-  const render = (ls: string[]): string => (isDiff ? ls.join('') : `${ls.join('\n')}\n`);
+  const render = (ls: HTMLElement[]): string => ls.map((l) => l.outerHTML).join('');
 
   const original = code.innerHTML;
   let lo = 0;
@@ -140,7 +134,7 @@ function splitCode(panel: HTMLElement, body: HTMLElement): HTMLElement | null {
   const rest = panel.cloneNode(true) as HTMLElement;
   const restCode = rest.querySelector<HTMLElement>('pre code');
   const restLines = lines.slice(lo);
-  while (restLines.length > 1 && restLines[0]?.trim() === '') restLines.shift();
+  while (restLines.length > 1 && restLines[0]?.textContent?.trim() === '') restLines.shift();
   if (restCode) restCode.innerHTML = render(restLines);
   panel.dataset.codeGroup ??= String(++codeGroupSeq);
   rest.dataset.codeGroup = panel.dataset.codeGroup;
