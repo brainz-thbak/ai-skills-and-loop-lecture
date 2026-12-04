@@ -503,7 +503,7 @@ code { word-break: normal; }
   grid-template-columns: minmax(0, .87fr) minmax(0, 1.13fr);
   row-gap: .42rem;
 }
-#endpoint {
+#endpoint, .response-output .terminal {
   --syntax-keyword: #684198;
   --syntax-call: #20588c;
   --syntax-type: #864712;
