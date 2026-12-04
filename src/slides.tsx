@@ -279,97 +279,214 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
 
       <ChapterCover id="chapter-loop" number="3장" title="피드백 루프 — 실패 진단과 개선" />
 
-      <Slide id="loop" title="같은 검사를 세 번 실행합니다">
-        <div className="console">
-          <CodeBlock className="command">$ scripts/verify.sh <strong><u>/users/42</u></strong> avatarUrl</CodeBlock>
-          <div className="console-row" data-step="1">
-            <span>시도 1 · 테스트</span>
-            <div><p><strong className="status-fail">FAIL</strong> <code>users.controller.test.ts</code></p><p><code>AssertionError: expected &#123; id: '42', name: 'Kim', …(1) &#125; to deeply equal &#123; id: '42', name: 'Kim' &#125;</code></p><p>기대값에 새 <code>avatarUrl</code> 추가 · 기존 필드 유지</p></div>
+      <Slide id="loop-target" title="스킬을 쓰자 대상은 맞혔습니다">
+        <p className="lead-line">같은 요청 · 프로필 화면에 이미지가 보이도록 사용자 조회 API에 <code>avatarUrl</code>을 추가해 줘</p>
+        <figure className="stack code-figure">
+          <Caption as="figcaption">Codex의 대상 확정 기록 · 스킬 1·2단계</Caption>
+          <CodeBlock><span className="syntax-comment"># 1단계: 프로필 화면의 데이터 요청 코드에서 호출하는 엔드포인트를 찾는다</span>{`
+$ rg -n "fetchUser" web/src/features/profile/
+web/src/features/profile/ProfilePage.tsx:9:import { fetchUser } from './api';
+web/src/features/profile/api.ts:1:export function fetchUser(id: string) {
+`}<span data-mark="1">{`web/src/features/profile/api.ts:2:  return http.get<UserResponse>(\`/users/\${id}\`);`}</span>{`
+
+`}<span className="syntax-comment"># 2단계: 같은 역할의 엔드포인트를 찾고, 1에서 찾은 것을 바꾼다</span>{`
+$ rg -n "users/:id|user/profile" src/routes.ts
+`}<span data-mark="1">{`42:router.get('/users/:id', usersController.getUser);`}</span>{`
+87:router.get('/api/v2/users/:id', usersV2.getUser);
+131:router.get('/user/profile', profileController.getProfile);
+`}<span className="syntax-comment" data-mark="2"># 대상: GET /users/:id → src/legacy/users.controller.ts (@deprecated지만 화면이 호출)</span></CodeBlock>
+        </figure>
+        <p className="takeaway takeaway-fail" data-step="3">서론과 같은 실수는 없었습니다. 그런데 5단계의 <code>verify.sh</code>가 실패합니다.</p>
+      </Slide>
+
+      <Slide id="loop" aliases="loop-elements" title="실패 메시지를 따라간 세 번의 시도">
+        <div className="loop-scene">
+          <div className="loop-diagram" aria-label="목표에서 코드 변경, verify.sh로 이어지고 실패하면 진단을 거쳐 다시 코드 변경으로, 통과하면 종료로 가는 루프">
+            <p className="loop-node loop-goal"><small>목표</small><span><code>GET /users/:id</code>로 <code>verify.sh</code> 통과</span></p>
+            <span className="loop-arrow loop-arrow-goal" aria-hidden="true">↓</span>
+            <p className="loop-node loop-change" data-mark="1 2"><small>조정할 대상</small><span>코드 변경 · 엔드포인트는 그대로</span></p>
+            <span className="loop-arrow loop-arrow-back" aria-hidden="true">←</span>
+            <p className="loop-node loop-diagnose" data-mark="1 2"><small>진단</small><span>실패 메시지에서 원인 찾기</span></p>
+            <span className="loop-arrow loop-arrow-verify" aria-hidden="true">↓</span>
+            <span className="loop-arrow loop-arrow-up" aria-hidden="true">↑</span>
+            <p className="loop-node loop-check" data-mark="1 2 3"><small>관찰할 결과</small><span><code>verify.sh</code>의 출력</span></p>
+            <span className="loop-arrow loop-arrow-fail" aria-hidden="true">→</span>
+            <p className="loop-node loop-fail mark-warn" data-mark="1 2"><small>오류 신호</small><span className="status-fail">FAIL · 실패 메시지</span></p>
+            <span className="loop-arrow loop-arrow-pass" aria-hidden="true">↓</span>
+            <p className="loop-node loop-exit" data-mark="3"><small>종료 조건</small><span><strong className="status-pass">OK</strong>면 완료. 같은 실패 반복·판단 불가·예산 초과면 멈추고 보고</span></p>
           </div>
-          <div className="console-row" data-step="2">
-            <span>시도 2 · 실제 응답</span>
-            <div><code><strong className="status-fail">FAIL:</strong> <u>/users/42</u> 응답에 avatarUrl 값이 없음 (null 포함)</code><p>단위 테스트를 통과한 뒤 실제 응답에서 실패</p></div>
-          </div>
-          <div className="console-row" data-step="3">
-            <span>시도 3 · 실제 응답</span>
-            <div><code><strong className="status-pass">OK:</strong> <u>/users/42</u> 응답에 avatarUrl 있음</code></div>
+          <div className="stack loop-attempts">
+            <CodeBlock className="command-line">$ scripts/verify.sh /users/42 avatarUrl</CodeBlock>
+            <ol className="attempt-list">
+              <li data-step="1">
+                <h3>시도 1</h3>
+                <code><span className="status-fail">FAIL</span> src/legacy/users.controller.test.ts &gt; GET /users/:id</code>
+                <code>AssertionError: expected {'{'} id: '42', name: 'Kim', …(1) {'}'} to deeply equal {'{'} id: '42', name: 'Kim' {'}'}</code>
+                <p>응답 전체를 비교하는 기존 테스트가 새 필드 때문에 실패 <strong>→ 기대값에 <code>avatarUrl</code> 추가, 기존 필드는 그대로</strong></p>
+              </li>
+              <li data-step="2">
+                <h3>시도 2</h3>
+                <code><span className="status-fail">FAIL:</span> /users/42 응답에 avatarUrl 값이 없음 (null 포함)</code>
+                <p>조회 쿼리가 <code>avatar_url</code>을 읽지 않음 <strong>→ <code>SELECT</code>에 <code>avatar_url</code> 추가</strong></p>
+              </li>
+              <li data-step="3">
+                <h3>시도 3</h3>
+                <code><span className="status-pass">OK:</span> /users/42 응답에 avatarUrl 있음</code>
+              </li>
+            </ol>
           </div>
         </div>
       </Slide>
 
-      <Slide id="loop-elements" title="루프를 이루는 다섯 가지">
-        <Flow as="ol"><li>목표 · <code>/users/:id</code>에서 검사 통과</li><li>코드 변경</li><li><code>verify.sh</code></li></Flow>
-        <Columns>
-          <Panel className="stack" step={1} heading="관찰할 결과와 오류 신호">
-            <p><code>verify.sh</code> 출력 · 실제 응답 검사</p>
-            <Caption><code className="status-fail">FAIL: /users/42 응답에 avatarUrl 값이 없음 (null 포함)</code></Caption>
-          </Panel>
-          <Panel className="stack" step={2} heading="조정할 대상">
-            <Flow as="ol"><li>진단</li><li>원인 코드 수정</li><li>같은 검사</li></Flow>
-          </Panel>
-        </Columns>
-        <div className="state-outcomes" data-step="3">
-          <strong>종료 조건</strong><span className="status-pass">통과 · 근거와 함께 완료</span><span className="status-fail">같은 실패 반복·판단 불가·예산 초과 · 멈추고 보고</span>
-        </div>
+      <Slide id="diagnosis" aliases="diagnosis-steps" title="실패 메시지로 진단합니다">
+        <SlideTable className="diagnosis-table" aria-label="진단의 네 단계를 시도 2에 적용한 과정" columns={['단계', '시도 2에서']}>
+          <tr data-step="1">
+            <th scope="row">1. 어느 검사가 실패했는지 구분</th>
+            <td><span className="status-pass">타입 검사 통과</span> · <span className="status-pass">테스트 통과</span> · <span className="status-fail">실제 응답 확인에서 실패</span></td>
+          </tr>
+          <tr data-step="2">
+            <th scope="row">2. 통과한 검사로 범위 좁히기</th>
+            <td>테스트가 목으로 대신한 저장소 계층부터 의심</td>
+          </tr>
+          <tr data-step="3">
+            <th scope="row">3. 값이 어디서 오는지 직접 확인</th>
+            <td>
+              <ol className="trace-chain">
+                <li>응답 <code>avatarUrl: null</code></li>
+                <li>컨트롤러 <code>user.avatarUrl ?? null</code></li>
+                <li className="status-fail">저장소 <code>SELECT id, name FROM users</code></li>
+                <li>DB에는 값이 있음</li>
+              </ol>
+            </td>
+          </tr>
+          <tr data-step="4">
+            <th scope="row">4. 같은 검사로 다시 확인</th>
+            <td><code>SELECT</code>에 <code>avatar_url</code> 추가 후 <code>verify.sh</code> 재실행 → <strong className="status-pass">OK</strong> (시도 3)<br /><span className="muted">그대로면 되돌리고 3으로. 또 같으면 멈추고 보고</span></td>
+          </tr>
+        </SlideTable>
       </Slide>
 
-      <Slide id="diagnosis" title="응답에서 DB까지 값을 거슬러 올라갑니다">
-        <Flow as="ol"><li className="status-pass">타입 검사 통과</li><li className="status-pass">단위 테스트 통과</li><li className="status-fail">실제 응답 실패</li></Flow>
-        <dl className="trace">
-          <div data-step="1"><dt>실제 응답</dt><dd><code>avatarUrl: null</code></dd></div>
-          <div data-step="1"><dt>컨트롤러</dt><dd><code>avatarUrl: user.avatarUrl ?? null</code></dd></div>
-          <div data-step="2"><dt>저장소</dt><dd><code>SELECT id, name FROM users WHERE id = $1</code></dd></div>
-          <div data-step="2"><dt>DB</dt><dd><code>avatar_url = "https://cdn.example.com/avatars/42.png"</code></dd></div>
-        </dl>
-        <div className="stack" data-step="3">
-          <Columns>
-            <CodeBlock codeClassName="diff-add">SELECT id, name, avatar_url FROM users …</CodeBlock>
-            <CodeBlock>scripts/verify.sh /users/42 avatarUrl</CodeBlock>
-          </Columns>
-          <Caption>다른 실패 메시지가 나오면 그 출력부터 다시 진단합니다.</Caption>
-        </div>
-      </Slide>
-
-      <Slide id="loop-traps" title="이 루프가 잘못될 수 있었던 지점">
-        <Columns count={3} className="trap-grid">
-          <Panel className="stack" heading="테스트 기대값">
-            <ul className="short-list" data-step="1">
-              <li><span className="status-pass">허용</span> · 새 <code>avatarUrl</code> 기대값 추가</li>
-              <li><span className="status-fail">약화</span> · 기존 <code>name</code> 기대값 변경</li>
-              <li><span className="status-fail">약화</span> · 실패하는 테스트 삭제</li>
-            </ul>
-          </Panel>
-          <Panel className="stack" heading="반복되는 실패">
-            <div className="stack" data-step="2">
-              <p><code>?? null</code> 제거 <span className="status-fail">→ 같은 FAIL</span></p>
-              <p><code>&#123; ...user &#125;</code> 적용 <span className="status-fail">→ 같은 FAIL</span></p>
-              <p><code>FAIL: /users/42 응답에 avatarUrl 값이 없음 (null 포함)</code></p>
-              <Caption>조회 쿼리가 값을 읽는지 확인</Caption>
-            </div>
-          </Panel>
-          <Panel className="stack" heading="판정 근거">
-            <div className="stack" data-step="3">
-              <Caption>실제 HTTP 응답 · <code>GET /users/42</code></Caption>
-              <CodeBlock>"avatarUrl": "https://cdn.example.com/avatars/42.png"</CodeBlock>
-              <p><code>verify.sh</code>는 값이 있는지 검사. 정확한 URL은 기대값과 비교</p>
-            </div>
-          </Panel>
-        </Columns>
-      </Slide>
-
-      <Slide id="stop" title="멈출 조건을 스킬에 되돌려 놓습니다">
-        <p className="flow continuity-rule" data-step="2"><strong>v2</strong> · 기존 필드의 테스트 기대값을 바꾸거나 지워야 통과한다면 바꾸지 말고 보고한다.</p>
-        <Panel className="stack" heading={<><code>SKILL.md</code> · 실패했을 때</>}>
-          <ol className="detail">
-            <li>호출 지점을 찾지 못하면 멈추고 보고합니다.</li>
-            <li>검사가 실패하면 대상 경로를 유지하고 원인을 고칩니다.</li>
-          </ol>
+      <Slide id="auto-loop" aliases="auto-loop-needs" title="끝낼지를 바깥에서 판정합니다">
+        <p className="takeaway takeaway-muted">지금까지는 사람이 닫는 루프 · Codex가 루프를 돌고, 턴을 언제 끝낼지는 Codex가, 끝났는지는 보고를 읽은 사람이 판단합니다.</p>
+        <Panel className="stack" step={1} heading="랄프 루프 · Geoffrey Huntley">
+          <p>같은 프롬프트를 셸의 <code>while</code> 루프로 반복해서 넘깁니다. 반복마다 새 컨텍스트로 시작하고, 진행 상황은 저장소의 파일로 이어지며, 끝났는지는 테스트 같은 외부 검사가 판정합니다.</p>
         </Panel>
-        <Columns count={3}>
-          <Panel step={1} heading="실패한 검사에서 시작"><p>통과한 검사로 범위를 좁히고 실제 값을 확인합니다.</p></Panel>
-          <Panel className="expectation-rule" step={1} heading="기존 기대값 변경 시 보고"><p>기존 필드의 테스트 기대값을 바꾸거나 지워야 하면 멈춥니다.</p></Panel>
-          <Panel step={1} heading="같은 실패 반복 시 멈춤"><p>다시 진단해도 같은 메시지가 나오면 시도를 보고합니다.</p></Panel>
-        </Columns>
+        <section className="stack" data-step="2" aria-labelledby="auto-loop-needs-title">
+          <h3 id="auto-loop-needs-title">훅으로 같은 일을 하려면</h3>
+          <Columns count={3}>
+            <Panel className="stack" heading="바깥에서 실행되는 판정"><p><code>verify.sh</code>를 실행했다는 보고와, 턴이 끝날 때 실제로 통과하는 것은 다른 일입니다.</p></Panel>
+            <Panel className="stack" step={3} heading="스크립트에 적힌 멈출 조건"><p>반복 횟수의 상한, 같은 실패의 반복, 사람의 판단이 필요한 경우.</p></Panel>
+            <Panel className="stack" step={4} heading="파일에 남는 상태"><p>무엇을 검증할지, 몇 번 이어 갔는지, 직전의 실패가 무엇이었는지.</p></Panel>
+          </Columns>
+        </section>
+      </Slide>
+
+      <Slide id="stop-hook" title={<><code>Stop</code> 훅이 턴의 끝을 붙잡습니다</>}>
+        <div className="hook-outcomes">
+          <span className="hook-outcomes-trigger">턴을 마치기 전 · <code>Stop</code> 훅 실행</span>
+          <span className="hook-outcome" data-step="1"><code>{'{}'}</code> → 턴 종료</span>
+          <span className="hook-outcome hook-outcome-block" data-step="1"><code>decision: "block"</code> → <code>reason</code>을 새 프롬프트로 이어 감</span>
+        </div>
+        <figure className="stack code-figure" data-step="2">
+          <Caption as="figcaption"><code>.codex/hooks.json</code> · 신뢰한 프로젝트의 훅만 실행됩니다</Caption>
+          <CodeBlock>{`{
+  "description": "api-response-change 스킬의 자동 루프",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \\"$(git rev-parse --show-toplevel)/.agents/skills/api-response-change/scripts/loop-stop.sh\\"",
+            "timeout": 300,
+            "statusMessage": "스킬의 검증 실행"
+          }
+        ]
+      }
+    ]
+  }
+}`}</CodeBlock>
+        </figure>
+      </Slide>
+
+      <Slide id="loop-state" title="스킬이 훅에 상태를 넘깁니다">
+        <p className="lead-line">훅은 무엇을 검증할지 모릅니다. 대상은 스킬의 1단계에서 정해지므로, 스킬이 그 결과를 파일에 남깁니다.</p>
+        <figure className="stack code-figure">
+          <Caption as="figcaption"><code>SKILL.md</code> 변경</Caption>
+          <CodeBlock>{` 5. scripts/verify.sh <경로> <필드>를 실행한다. <경로>는 1의 엔드포인트에
+    <필드> 값이 있는 데이터의 id를 넣은 것이다.
+`}<span className="diff-add">{`+   실행하기 전에 <경로>와 <필드>를 .loop/target에 한 줄로 적는다.`}</span>{`
+ 
+ ## 실패했을 때
+ - 1에서 호출 지점을 찾지 못하면 추측해서 고르지 말고 멈추고 보고한다.
+ - 5가 실패하면 대상 엔드포인트를 바꾸지 말고 원인을 고친다.
+`}<span className="diff-add">{`+- 멈추고 보고할 때는 그 이유를 .loop/blocked에 적는다.`}</span>{`
+`}<span className="diff-add">{`+
++## 작업 중에 실행하지 않는 파일
++- scripts/loop-stop.sh는 턴이 끝날 때 Stop 훅이 실행한다.`}</span></CodeBlock>
+        </figure>
+      </Slide>
+
+      <Slide id="loop-files" title="훅이 실행할 스크립트도 스킬 폴더에 둡니다">
+        <figure className="stack code-figure">
+          <Caption as="figcaption">저장소 루트 (일부)</Caption>
+          <CodeBlock>{`.
+├── .agents/skills/api-response-change/
+│   ├── SKILL.md
+│   ├── references/compatibility.md
+│   └── scripts/
+│       ├── verify.sh          에이전트가 작업 중에 실행한다
+`}<span data-mark="1">{`│       └── loop-stop.sh       턴이 끝날 때 훅이 실행한다`}</span>{`
+├── .codex/hooks.json          훅 등록
+└── .loop/                     루프의 상태 (.gitignore)
+`}<span data-mark="2">{`    ├── target                 검증할 경로와 필드 (스킬이 적는다)
+    ├── blocked                멈춘 이유 (스킬이 적는다)`}</span>{`
+`}<span data-mark="3">{`    ├── count, last            이어 간 횟수, 직전 실패 (훅이 적는다)
+    └── result                 루프가 끝난 결과 (훅이 적는다)`}</span></CodeBlock>
+        </figure>
+        <Caption step={1}><code>loop-stop.sh</code>는 이 스킬의 상태 파일과 <code>verify.sh</code>에 맞춰 동작합니다. 스킬을 설치하면 함께 설치되고, 스킬이 바뀌면 함께 바뀝니다.</Caption>
+        <Caption step={3}>훅의 입력 <code>stop_hook_active</code>는 참과 거짓뿐이라, 이어 간 횟수는 훅이 <code>count</code>에 셉니다.</Caption>
+      </Slide>
+
+      <Slide id="loop-hook" title={<><code>loop-stop.sh</code>는 이렇게 판정합니다</>}>
+        <SlideTable className="judge-table" aria-label="loop-stop.sh의 판정 순서" columns={['상태', '판정', '훅의 출력']}>
+          <tr data-step="1"><th scope="row"><code>.loop/target</code>도 <code>.loop/blocked</code>도 없음</th><td>이 스킬을 쓰지 않은 턴</td><td><code>{'{}'}</code></td></tr>
+          <tr data-step="1"><th scope="row"><code>.loop/blocked</code> 있음</th><td>멈춤 · 사람의 판단이 필요</td><td>결과를 남기고 사용자에게 표시</td></tr>
+          <tr data-step="1"><th scope="row"><code>verify.sh</code> 통과</th><td className="status-pass">완료</td><td>결과를 남기고 사용자에게 표시</td></tr>
+          <tr data-step="2" data-mark="2"><th scope="row">실패의 끝 20줄이 직전과 같음</th><td>멈춤 · 같은 실패가 두 번</td><td>결과를 남기고 사용자에게 표시</td></tr>
+          <tr data-step="3"><th scope="row">이어 간 횟수가 5</th><td>멈춤 · 상한</td><td>결과를 남기고 사용자에게 표시</td></tr>
+          <tr data-step="3" data-mark="3"><th scope="row">그 밖의 실패</th><td>이어 가기</td><td><code>decision: "block"</code>, 실패 출력을 <code>reason</code>으로</td></tr>
+        </SlideTable>
+        <Caption step={2}>같은 실패인지는 에이전트의 설명이 아니라 <code>verify.sh</code> 출력의 끝 20줄로 비교합니다. 마지막 한 줄만 보면 서로 다른 실패가 같아 보일 수 있습니다.</Caption>
+        <Caption step={3}>끝날 때는 결과와 이어 간 횟수를 <code>.loop/result</code>에 남깁니다.</Caption>
+      </Slide>
+
+      <Slide id="loop-run" title="스킬 한 번 호출로 루프가 돕니다">
+        <figure className="stack code-figure">
+          <Caption as="figcaption">Codex에 보내는 프롬프트</Caption>
+          <CodeBlock className="command-line">$api-response-change 프로필 화면에 이미지가 보이도록 사용자 조회 API에 avatarUrl을 추가해 줘</CodeBlock>
+        </figure>
+        <div className="feedback-compare">
+          <section className="feedback-lane" aria-labelledby="feedback-manual-title">
+            <h3 id="feedback-manual-title">직접 피드백</h3>
+            <ol>
+              <li>Codex가 고치고 <code>verify.sh</code> 실행</li>
+              <li>Codex가 턴을 끝냄</li>
+              <li className="feedback-judge"><small>판정</small>사람이 보고를 읽고 판단</li>
+              <li>사람이 다시 맡기거나 멈춤</li>
+            </ol>
+          </section>
+          <section className="feedback-lane" data-step="1" aria-labelledby="feedback-auto-title">
+            <h3 id="feedback-auto-title">자동 피드백</h3>
+            <ol>
+              <li>Codex가 턴을 끝내려 함</li>
+              <li className="feedback-judge"><small>판정</small>훅이 <code>verify.sh</code>를 실행</li>
+              <li>실패하면 그 메시지가 다음 프롬프트</li>
+              <li>통과하거나 멈출 조건에서 끝. 사람은 멈춘 이유를 읽음</li>
+            </ol>
+          </section>
+        </div>
+        <p className="takeaway takeaway-fail" data-step="2"><strong>주의 · 무한 루프</strong> 한 번 이어 갈 때마다 한 턴을 더 돌며 토큰을 씁니다. 이어 가기 횟수에 상한을 두고, 같은 실패가 반복되면 멈추게 합니다.</p>
       </Slide>
 
       <ChapterCover id="chapter-eval" number="4장" title="스킬이 실패한다면? — 스킬 평가" />
