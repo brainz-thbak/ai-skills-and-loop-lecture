@@ -61,10 +61,30 @@ const SlideDeck = memo(function SlideDeck({ chapters }: { chapters?: Chapter[] }
   );
 });
 
-function indexFromHash(slides: Slide[]) {
-  const id = window.location.hash.slice(1);
-  return Math.max(0, slides.findIndex(({ element }) =>
+// 위치는 `?slide=<슬라이드 id>&step=<넘김>` 으로 주소에 남긴다. 목차 링크처럼 `#<id>` 로 들어오면
+// 그 슬라이드의 첫 화면으로 간 뒤 같은 형식으로 바꿔 적는다.
+function hasUrlPosition() {
+  return Boolean(window.location.hash) || new URLSearchParams(window.location.search).has('slide');
+}
+
+function positionFromUrl(slides: Slide[]): Position {
+  const hashId = window.location.hash.slice(1);
+  const params = new URLSearchParams(window.location.search);
+  const id = hashId || params.get('slide') || '';
+  const index = Math.max(0, slides.findIndex(({ element }) =>
     element.id === id || element.dataset.aliases?.split(/\s+/).includes(id)));
+  const step = hashId ? 0 : Number(params.get('step'));
+  const lastStep = slides[index]?.lastStep ?? 0;
+  return { index, step: Number.isSafeInteger(step) ? Math.min(Math.max(step, 0), lastStep) : 0 };
+}
+
+function writePositionToUrl(id: string, step: number) {
+  const url = new URL(window.location.href);
+  url.hash = '';
+  url.searchParams.set('slide', id);
+  if (step > 0) url.searchParams.set('step', String(step));
+  else url.searchParams.delete('step');
+  if (url.href !== window.location.href) window.history.replaceState(null, '', url);
 }
 
 export function Presentation() {
@@ -73,7 +93,7 @@ export function Presentation() {
   const progress = useRef<HTMLDivElement>(null);
   const fullscreenTimeout = useRef<number>(undefined);
   const previousIndex = useRef<number>(0);
-  const normalizeHash = useRef(false);
+  const syncUrl = useRef(false);
   const [deck, setDeck] = useState<Deck>();
   const [position, setPosition] = useState<Position>({ index: 0, step: 0 });
   const [fullscreenEnabled, setFullscreenEnabled] = useState(false);
@@ -90,8 +110,8 @@ export function Presentation() {
     const nextDeck = readDeck(stage.current);
     setFullscreenEnabled(document.fullscreenEnabled);
     setIsFullscreen(Boolean(document.fullscreenElement));
-    normalizeHash.current = Boolean(window.location.hash);
-    setPosition({ index: indexFromHash(nextDeck.slides), step: 0 });
+    syncUrl.current = hasUrlPosition();
+    setPosition(positionFromUrl(nextDeck.slides));
     setDeck(nextDeck);
   }, []);
 
@@ -113,19 +133,18 @@ export function Presentation() {
     const title = normalizeTitle(heading?.innerText);
     setSlideStatus(stepCount ? `${count} · ${title} · ${stepCount}` : `${count} · ${title}`);
     progress.current?.style.setProperty('--slide-progress', String((index + 1) / deck.slides.length));
-    const hash = `#${element.id}`;
-    if (normalizeHash.current && window.location.hash !== hash) window.history.replaceState(null, '', hash);
+    if (syncUrl.current) writePositionToUrl(element.id, step);
   }, [activeSlide, count, deck, position, stepCount]);
 
   function showSlide(index: number, step = 0) {
     if (!deck?.slides[index]) return;
-    normalizeHash.current = true;
+    syncUrl.current = true;
     setPosition({ index, step });
   }
 
   function move(direction: -1 | 1) {
     if (!deck) return;
-    normalizeHash.current = true;
+    syncUrl.current = true;
     setPosition((current) => {
       const slide = deck.slides[current.index];
       if (!slide) return current;
@@ -151,8 +170,8 @@ export function Presentation() {
 
   const followHash = useEffectEvent(() => {
     if (!deck) return;
-    normalizeHash.current = Boolean(window.location.hash);
-    setPosition({ index: indexFromHash(deck.slides), step: 0 });
+    syncUrl.current = hasUrlPosition();
+    setPosition(positionFromUrl(deck.slides));
   });
 
   const handleKey = useEffectEvent((event: KeyboardEvent) => {
