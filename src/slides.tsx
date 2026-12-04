@@ -4,11 +4,16 @@ import {
 } from './slide-ui.tsx';
 import { SkillFilesSlide } from './skill-files-slide.tsx';
 
+const NOTES_URL = 'https://brainz-thbak.github.io/ai-skills-and-loop-lecture/';
+
 export function Slides({ agenda }: { agenda?: ReactNode }) {
   return (
     <>
       <Slide id="intro" chapter="표지" title={<><span>스킬과 피드백 루프로</span> <span>품질 높이기</span></>} titleAs="h1" cover="intro">
         <p>실제 실행 결과로 작업을 검증하고, 같은 과제로 스킬의 개선을 평가합니다.</p>
+        <div className="qr-links">
+          <QrLink href={NOTES_URL} label="강의 노트" />
+        </div>
       </Slide>
 
       <Slide id="agenda" chapter="목차" title="목차">
@@ -778,7 +783,7 @@ $ rg -n "users/:id|user/profile" src/routes.ts
       <Slide id="thanks" title="감사합니다" titleAs="h1" cover="intro">
         <p>발표자 박태훈 (개발2그룹)<br /><a href="mailto:th.bak@brainz.co.kr">th.bak@brainz.co.kr</a></p>
         <div className="qr-links">
-          <QrLink href="https://brainz-thbak.github.io/ai-skills-and-loop-lecture/" label="강의 노트" />
+          <QrLink href={NOTES_URL} label="강의 노트" />
           <QrLink href="mailto:th.bak@brainz.co.kr" label="이메일" />
         </div>
       </Slide>
