@@ -679,6 +679,19 @@ code { word-break: normal; }
 .trigger-assessment tbody td:last-child { color: var(--muted); }
 #stop[data-current-step="2"] .expectation-rule { border-color: var(--accent); background: var(--accent-soft); }
 
+.attach-layout { display: grid; gap: var(--column-gap); align-items: start; }
+.attach-layout > * { min-width: 0; }
+#skill-attach .attach-diff { margin: 0; gap: .35rem; }
+@media (min-width: 771px) {
+  .attach-layout { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+}
+.attach-reference, .attach-script { display: inline-block; border-radius: .2em; }
+#skill-attach[data-current-step="1"] .attach-reference,
+#skill-attach[data-current-step="2"] .attach-script {
+  color: var(--terminal-add);
+  background: color-mix(in srgb, var(--terminal-add) 18%, transparent);
+}
+
 #skill-files .slide-inner {
   --slide-gap: clamp(.65rem, 1.6vh, 1.1rem);
   padding-block: clamp(1rem, 2.8vh, 2rem);

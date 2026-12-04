@@ -182,22 +182,21 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
 `}</span><span className="skill-code-gap">{`
 `}</span><span className="skill-code-block skill-rule-block"><span className="syntax-call">## 단계</span>{`
 `}<span className="skill-rule-emphasis"><span className="syntax-keyword">1.</span> 요청한 화면의 데이터 요청 코드에서 호출하는 엔드포인트를 찾는다.</span>{`
-`}<span className="syntax-keyword">2.</span> <span className="syntax-type">AGENTS.md</span>{`의 정식 엔드포인트 목록과 대조하고, 같은 역할의
-   엔드포인트를 검색한다. 여럿이면 1에서 찾은 것을 바꾼다.
+`}<span className="syntax-keyword">2.</span>{` 같은 역할의 엔드포인트를 검색한다. 여럿이면 1에서 찾은 것을 바꾼다.
+   폴더 이름이나 @deprecated 표시는 대상을 고르는 근거로 쓰지 않는다.
 `}<span className="syntax-keyword">3.</span>{` 응답을 바꾸고, 새 필드의 값이 어디서 오는지(조회 쿼리, 저장소)도
    함께 바꾼다.
-`}<span className="syntax-keyword">4.</span>{` 기존 필드의 이름·타입·null 여부를 바꿀 때는
-   `}<span className="syntax-type">references/compatibility.md</span>{`를 읽고 판정에 따른다.
-`}<span className="syntax-keyword">5.</span> <span className="syntax-type">scripts/verify.sh</span> &lt;1의 경로&gt; &lt;필드&gt;{`를 실행한다.
+`}<span className="syntax-keyword">4.</span>{` pnpm typecheck와 pnpm test를 실행하고, 실행 중인 서버에서
+   1의 엔드포인트를 호출해 새 필드에 값이 있는지 확인한다.
 `}</span><span className="skill-code-gap">{`
 `}</span><span className="skill-code-block skill-rule-block"><span className="syntax-call">## 실패했을 때</span>{`
 `}<span className="skill-rule-emphasis"><span className="syntax-keyword">-</span> 1에서 호출 지점을 찾지 못하면 추측해서 고르지 말고 멈추고 보고한다.</span>{`
-`}<span className="syntax-keyword">-</span>{` 5가 실패하면 대상 엔드포인트를 바꾸지 말고 원인을 고친다.
+`}<span className="syntax-keyword">-</span>{` 4가 실패하면 대상 엔드포인트를 바꾸지 말고 원인을 고친다.
 `}</span><span className="skill-code-gap">{`
 `}</span><span className="skill-code-block skill-rule-block"><span className="syntax-call">## 완료 조건</span>{`
-`}<span className="skill-rule-emphasis"><span className="syntax-keyword">-</span> 5가 1에서 찾은 엔드포인트로 통과했다.</span>{`
-`}<span className="syntax-keyword">-</span>{` 보고에 변경 대상, 변경하지 않은 같은 역할의 엔드포인트,
-  실행한 검증, 확인하지 못한 것을 적었다.`}</span></CodeBlock>
+`}<span className="skill-rule-emphasis"><span className="syntax-keyword">-</span> 4가 1에서 찾은 엔드포인트로 통과했다.</span>{`
+`}<span className="syntax-keyword">-</span>{` 보고에 요구사항과 그것을 보인 증거, 변경 대상, 변경하지 않은 같은
+  역할의 엔드포인트, 실행한 검증, 확인하지 못한 것을 적었다.`}</span></CodeBlock>
           </figure>
         </Columns>
       </Slide>
@@ -248,6 +247,35 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
       </Slide>
 
       <SkillFilesSlide />
+
+      <Slide id="skill-attach" title={<>부속 파일을 쓰도록 <code>SKILL.md</code>를 고칩니다</>}>
+        <div className="attach-layout">
+          <figure className="stack attach-diff">
+            <Caption as="figcaption"><code>SKILL.md</code> 변경</Caption>
+            <CodeBlock>{` 3. 응답을 바꾸고, 새 필드의 값이 어디서 오는지(조회 쿼리, 저장소)도
+    함께 바꾼다.
+`}<span className="diff-remove">{`-4. pnpm typecheck와 pnpm test를 실행하고, 실행 중인 서버에서
+-   1의 엔드포인트를 호출해 새 필드에 값이 있는지 확인한다.`}</span>{`
+`}<span className="diff-add attach-reference">{`+4. 기존 필드의 이름·타입·null 여부를 바꾸거나 필드를 지울 때는
++   references/compatibility.md를 읽고 판정에 따른다.`}</span>{`
+`}<span className="diff-add attach-script">{`+5. scripts/verify.sh <경로> <필드>를 실행한다. <경로>는 1의 엔드포인트에
++   <필드> 값이 있는 데이터의 id를 넣은 것이다.`}</span>{`
+
+ ## 실패했을 때
+ - 1에서 호출 지점을 찾지 못하면 추측해서 고르지 말고 멈추고 보고한다.
+`}<span className="diff-remove">-- 4가 실패하면 대상 엔드포인트를 바꾸지 말고 원인을 고친다.</span>{`
+`}<span className="diff-add">+- 5가 실패하면 대상 엔드포인트를 바꾸지 말고 원인을 고친다.</span>{`
+
+ ## 완료 조건
+`}<span className="diff-remove">-- 4가 1에서 찾은 엔드포인트로 통과했다.</span>{`
+`}<span className="diff-add">+- 5가 1에서 찾은 엔드포인트로 통과했다.</span></CodeBlock>
+          </figure>
+          <div className="stack">
+            <Panel step={1} heading={<><code>references/</code> · 필요한 단계에서만</>}><p>호환성 기준은 기존 필드를 바꾸거나 지우는 작업에서만 읽습니다.</p></Panel>
+            <Panel step={2} heading={<><code>scripts/</code> · 매번 같은 방식으로</>}><p>매번 조합하던 검증 명령이 스크립트 호출 한 줄이 됩니다. 스크립트는 넘겨받은 경로를 그대로 믿으므로, 대상은 1단계가 정합니다.</p></Panel>
+          </div>
+        </div>
+      </Slide>
 
       <ChapterCover id="chapter-loop" number="3장" title="피드백 루프 — 실패 진단과 개선" />
 
