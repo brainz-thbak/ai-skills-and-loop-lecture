@@ -615,38 +615,129 @@ $ rg -n "users/:id|user/profile" src/routes.ts
 
       <ChapterCover id="chapter-team" number="5장" title="하네스 엔지니어링의 시작 — 스킬 밖의 규칙" />
 
-      <Slide id="hooks" title="파일을 고치기 직전에 검사합니다">
-        <Flow><span>작업 시작</span><strong>파일 수정 직전</strong><span>턴 종료</span></Flow>
-        <Caption>평가 예시 t3 · v3에서도 4/5 통과</Caption>
-        <div className="stack" data-step="1">
-          <Caption><code>.codex/hooks.json</code> · 패치 본문은 <code>tool_input.command</code></Caption>
-          <Columns count={3}>
-            <Panel heading="이벤트"><p><code>PreToolUse</code></p></Panel>
-            <Panel heading="매처"><p><code>^apply_patch$</code></p></Panel>
-            <Panel heading="핸들러"><p><code>guard-legacy.sh</code></p></Panel>
-          </Columns>
-        </div>
-        <CodeBlock step={2} aria-label="레거시 수정 차단 예시">{`tool_input.command → src/api/v2/users.handler.ts 수정 시도
-permissionDecision: "deny"
-정식 경로 GET /users/:id · AGENTS.md 확인`}</CodeBlock>
+      <Slide id="skill-limits" aliases="hooks" title="스킬로는 할 수 없는 일">
+        <p className="lead-line">스킬은 에이전트가 그 스킬을 골라 작업하는 동안, 저장소 안에서 할 수 있는 일만 담을 수 있습니다.</p>
+        <Columns count={3}>
+          <Panel className="stack" step={1} heading="스킬이 쓰이지 않은 작업"><p>스킬이 선택되지 않은 작업이나 사람이 직접 고친 변경에는 절차가 적용되지 않습니다.</p></Panel>
+          <Panel className="stack" step={2} heading="저장소 안에 없는 사실"><p>다른 팀의 코드나 결정처럼 저장소에서 읽을 수 없는 것은 알아낼 수 없습니다.</p></Panel>
+          <Panel className="stack" step={3} heading="저장소 밖의 사람과 시스템"><p>다른 팀에 묻고 알리는 일을 에이전트의 판단에 두면, 빠지거나 여러 번 나갑니다.</p></Panel>
+        </Columns>
+        <p className="takeaway" data-step="4"><strong>하네스</strong> · 스킬이 에이전트가 따르는 작업 방법이라면, 훅과 CI는 에이전트를 둘러싸고 작업이 어떻게 끝나야 하는지를 정하는 규칙입니다.</p>
       </Slide>
 
-      <Slide id="stop-hook" title="턴을 마치기 전에 계약을 검사합니다">
-        <Flow><span>턴 종료 직전</span><code>Stop</code><code>pnpm test:contract</code></Flow>
-        <Panel step={1} heading="첫 검사 실패 → 작업으로 돌아가기"><p><code>decision: "block"</code> · 실패 출력을 <code>reason</code>에 담아 같은 턴에서 한 번 더 진단합니다.</p></Panel>
-        <Columns step={2}>
-          <Panel heading="이어 간 작업에서도 검사 실패"><p><code>stop_hook_active</code>가 참이면 턴을 다시 연장하지 않습니다.</p></Panel>
-          <Panel heading="서버 코드 변경 없음"><p>계약 검사를 건너뜁니다.</p></Panel>
+      <Slide id="frontend-hidden" title="Ex) 프런트엔드 코드를 볼 수 없다면?">
+        <p className="lead-line">보안 정책 때문에 백엔드 저장소에서 프런트엔드 코드를 볼 수 없습니다.</p>
+        <Columns>
+          <Panel className="stack" heading="저장소 안에서는">
+            <p>같은 역할의 엔드포인트가 셋이어도, 화면이 어느 것을 쓰는지 에이전트도 백엔드 개발자도 알 수 없습니다.</p>
+            <p className="status-fail">스킬의 1단계가 막히고, 서론의 장면이 다시 일어날 수 있습니다.</p>
+          </Panel>
+          <Panel className="stack" step={1} heading="맞히게 하지 않고">
+            <p>알 수 없다는 사실을 남기게 하고, 아는 쪽인 프런트엔드 팀에 빠짐없이 묻게 합니다.</p>
+            <p>판단이 아니라 매번 일어나야 하는 일이므로 훅과 CI에 맡깁니다.</p>
+          </Panel>
         </Columns>
+        <Flow as="ol" step={2} className="eval-flow">
+          <li><strong>훅</strong><small>작업 종료 직전 · 변경 메모 요구</small></li>
+          <li><strong>CI</strong><small>PR을 열 때 · Jira에 확인 요청</small></li>
+          <li><strong>CI</strong><small>병합 전 · 프런트엔드 계약 검증</small></li>
+        </Flow>
+      </Slide>
+
+      <Slide id="contract-note" title="예시 1 · API를 바꾼 턴은 변경 메모를 남겨야 끝납니다">
+        <SlideTable className="judge-table" aria-label="require-contract-note.sh의 판정 순서" columns={['상태', '훅의 출력']}>
+          <tr><th scope="row">API 핸들러·라우트가 바뀌지 않았거나 <code>contract-changes/</code>에 메모가 있음</th><td><code>{'{}'}</code> · 턴을 끝냄</td></tr>
+          <tr><th scope="row"><code>stop_hook_active</code>가 참 · 이미 한 번 이어 감</th><td><code>{'{}'}</code> · 더 막지 않음</td></tr>
+          <tr data-mark="1"><th scope="row">그 밖의 경우</th><td><code>decision: "block"</code> · 바꾼 엔드포인트, 같은 역할의 엔드포인트, 확인하지 못한 것을 적으라고 요구</td></tr>
+        </SlideTable>
+        <figure className="stack code-figure" data-step="1">
+          <Caption as="figcaption">서론의 작업이었다면 · <code>contract-changes/users-avatar-url.md</code></Caption>
+          <CodeBlock>{`변경: GET /api/v2/users/:id 응답에 avatarUrl 추가
+같은 역할의 엔드포인트: GET /users/:id, GET /user/profile (변경하지 않음)
+`}<span data-mark="2">확인 필요: 프로필 화면이 위 셋 가운데 무엇을 호출하는가</span></CodeBlock>
+        </figure>
+        <p className="takeaway" data-step="2">훅은 메모가 있는지만 확인하고, 내용은 에이전트가 채웁니다. 판단은 맡기되 빠뜨리는 것만 막습니다.</p>
+        <Caption step={2}><code>.codex/hooks.json</code>의 <code>Stop</code>에 3장의 <code>loop-stop.sh</code>와 함께 추가합니다. 같은 이벤트의 훅은 동시에 실행됩니다.</Caption>
+      </Slide>
+
+      <Slide id="contract-notify" title="예시 2 · PR을 열면 Jira에 확인을 요청합니다">
+        <figure className="stack code-figure">
+          <Caption as="figcaption"><code>.github/workflows/contract-notify.yml</code>이 하는 일</Caption>
+          <Flow as="ol" className="eval-flow">
+            <li><strong>PR 열림·갱신</strong><small><code>contract-changes/**</code>가 바뀐 PR</small></li>
+            <li><strong>레이블 확인</strong><small><code>contract-notified</code>가 없을 때만</small></li>
+            <li><strong>Jira 이슈 생성</strong><small><code>WEB</code> 프로젝트 · 메모 + PR 링크</small></li>
+            <li><strong>PR에 레이블</strong><small><code>contract-notified</code></small></li>
+          </Flow>
+        </figure>
+        <p className="takeaway" data-step="1">서론에서 다음 날 들은 “응답에 <code>avatarUrl</code>이 없어요”를 병합 전에 듣습니다.</p>
+        <section className="stack" data-step="2" aria-labelledby="notify-why-title">
+          <h3 id="notify-why-title">예시 1의 훅에서 바로 보내지 않는 이유</h3>
+          <Columns>
+            <Panel className="stack" heading="한 번만 보내기"><p><code>Stop</code> 훅은 턴마다 실행되므로 같은 요청이 여러 번 나갈 수 있습니다. CI는 PR마다 한 번 보냅니다.</p></Panel>
+            <Panel className="stack" heading="토큰은 CI에만"><p>훅에서 보내려면 Jira 토큰이 개발자마다의 작업 환경에 있어야 합니다. CI에서는 비밀 값으로만 둡니다.</p></Panel>
+          </Columns>
+        </section>
+      </Slide>
+
+      <Slide id="contract-test" title="예시 3 · 프런트엔드가 계약을 내놓습니다">
+        <div className="contract-layout">
+          <figure className="stack code-figure">
+            <Caption as="figcaption">프런트엔드 저장소 · <code>web/src/features/profile/user.pact.test.ts</code></Caption>
+            <CodeBlock className="code-dense"><span className="syntax-keyword">{`import`}</span>{` { `}<span className="syntax-type">{`PactV3`}</span>{`, `}<span className="syntax-type">{`MatchersV3`}</span>{` } `}<span className="syntax-keyword">{`from`}</span>{` `}<span className="syntax-string">{`'@pact-foundation/pact'`}</span>{`;`}{`
+`}{`
+`}<span className="syntax-keyword">{`const`}</span>{` { like } = `}<span className="syntax-type">{`MatchersV3`}</span>{`;`}{`
+`}<span className="syntax-keyword">{`const`}</span>{` provider = `}<span className="syntax-keyword">{`new`}</span>{` `}<span className="syntax-type">{`PactV3`}</span>{`({ `}<span className="syntax-property">{`consumer`}</span>{`: `}<span className="syntax-string">{`'web-profile'`}</span>{`, `}<span className="syntax-property">{`provider`}</span>{`: `}<span className="syntax-string">{`'users-api'`}</span>{` });`}{`
+`}{`
+`}<span className="syntax-call">{`it`}</span>{`(`}<span className="syntax-string">{`'프로필 화면은 GET /users/:id의 avatarUrl을 쓴다'`}</span>{`, () => {`}{`
+`}{`  provider`}{`
+`}{`    .`}<span className="syntax-call">{`given`}</span>{`(`}<span className="syntax-string">{`'프로필 이미지가 있는 사용자 42'`}</span>{`)`}{`
+`}{`    .`}<span className="syntax-call">{`uponReceiving`}</span>{`(`}<span className="syntax-string">{`'프로필 화면의 사용자 조회'`}</span>{`)`}{`
+`}<span data-mark="1">{`    .`}<span className="syntax-call">{`withRequest`}</span>{`({ `}<span className="syntax-property">{`method`}</span>{`: `}<span className="syntax-string">{`'GET'`}</span>{`, `}<span className="syntax-property">{`path`}</span>{`: `}<span className="syntax-string">{`'/users/42'`}</span>{` })`}</span>{`
+`}{`    .`}<span className="syntax-call">{`willRespondWith`}</span>{`({`}{`
+`}{`      `}<span className="syntax-property">{`status`}</span>{`: 200,`}{`
+`}{`      `}<span className="syntax-property">{`body`}</span>{`: {`}{`
+`}{`        `}<span className="syntax-property">{`id`}</span>{`: `}<span className="syntax-call">{`like`}</span>{`(`}<span className="syntax-string">{`'42'`}</span>{`),`}{`
+`}{`        `}<span className="syntax-property">{`name`}</span>{`: `}<span className="syntax-call">{`like`}</span>{`(`}<span className="syntax-string">{`'Kim'`}</span>{`),`}{`
+`}<span data-mark="1">{`        `}<span className="syntax-property">{`avatarUrl`}</span>{`: `}<span className="syntax-call">{`like`}</span>{`(`}<span className="syntax-string">{`'https://cdn.example.com/avatars/42.png'`}</span>{`),`}</span>{`
+`}{`      },`}{`
+`}{`    });`}{`
+`}{`
+`}{`  `}<span className="syntax-keyword">{`return`}</span>{` provider.`}<span className="syntax-call">{`executeTest`}</span>{`(`}<span className="syntax-keyword">{`async`}</span>{` (mockServer) => {`}{`
+`}{`    `}<span className="syntax-keyword">{`const`}</span>{` user = `}<span className="syntax-keyword">{`await`}</span>{` `}<span className="syntax-call">{`fetchUser`}</span>{`(`}<span className="syntax-string">{`'42'`}</span>{`, { `}<span className="syntax-property">{`baseUrl`}</span>{`: mockServer.url });`}{`
+`}{`    `}<span className="syntax-call">{`expect`}</span>{`(user.avatarUrl).`}<span className="syntax-call">{`toBeTruthy`}</span>{`();`}{`
+`}{`  });`}{`
+`}{`});`}</CodeBlock>
+          </figure>
+          <div className="stack contract-side">
+            <Caption step={1}>소비자 주도 계약 테스트 · 테스트가 통과하면 계약 파일이 만들어지고, Pact Broker 같은 공유 저장소에 올립니다.</Caption>
+            <figure className="stack code-figure" data-step="2">
+              <Caption as="figcaption">백엔드 저장소 · <code>test/contract/users.pact.ts</code></Caption>
+              <CodeBlock className="code-dense"><span className="syntax-keyword">{`import`}</span>{` { `}<span className="syntax-type">{`Verifier`}</span>{` } `}<span className="syntax-keyword">{`from`}</span>{` `}<span className="syntax-string">{`'@pact-foundation/pact'`}</span>{`;`}{`
+`}<span className="syntax-keyword">{`import`}</span>{` { seedUser } `}<span className="syntax-keyword">{`from`}</span>{` `}<span className="syntax-string">{`'../fixtures/users'`}</span>{`;`}{`
+`}{`
+`}<span className="syntax-keyword">{`await`}</span>{` `}<span className="syntax-keyword">{`new`}</span>{` `}<span className="syntax-type">{`Verifier`}</span>{`({`}{`
+`}{`  `}<span className="syntax-property">{`provider`}</span>{`: `}<span className="syntax-string">{`'users-api'`}</span>{`,`}{`
+`}{`  `}<span className="syntax-property">{`providerBaseUrl`}</span>{`: `}<span className="syntax-string">{`'http://localhost:3000'`}</span>{`,`}{`
+`}{`  `}<span className="syntax-property">{`pactBrokerUrl`}</span>{`: process.env.PACT_BROKER_URL,`}{`
+`}{`  `}<span className="syntax-property">{`stateHandlers`}</span>{`: {`}{`
+`}{`    `}<span className="syntax-string">{`'프로필 이미지가 있는 사용자 42'`}</span>{`: () => `}<span className="syntax-call">{`seedUser`}</span>{`({ `}<span className="syntax-property">{`id`}</span>{`: `}<span className="syntax-string">{`'42'`}</span>{`, `}<span className="syntax-property">{`withAvatar`}</span>{`: `}<span className="syntax-keyword">{`true`}</span>{` }),`}{`
+`}{`  },`}{`
+`}{`}).`}<span className="syntax-call">{`verifyProvider`}</span>{`();`}</CodeBlock>
+            </figure>
+            <p className="takeaway" data-step="3"><code>GET /api/v2/users/:id</code>만 고치면 <code>GET /users/42</code> 응답에 <code>avatarUrl</code>이 없다는 실패로 끝나고, 실패 메시지가 고칠 엔드포인트를 알려 줍니다. 백엔드 CI에서 PR마다 <code>pnpm test:contract</code>를 실행합니다.</p>
+          </div>
+        </div>
       </Slide>
 
       <Slide id="ci" title="스킬, 훅, CI가 맡는 일">
-        <Columns count={3}>
-          <Panel className="stack" heading="작업 시작"><p data-step="1"><strong>스킬</strong><br />화면에서 출발해 호출 경로를 정합니다.</p></Panel>
-          <Panel className="stack" heading="작업 중"><p data-step="1"><strong>훅</strong><br />레거시 수정 차단과 종료 전 계약 검사</p></Panel>
-          <Panel className="stack" heading="병합 전"><p data-step="2"><strong>CI</strong><br /><code>GET /users/:id</code> 계약을 최종 판정합니다.</p></Panel>
-        </Columns>
-        <Caption step={2}>훅은 신뢰한 프로젝트에서 지정 이벤트와 도구 호출에 적용됩니다.</Caption>
+        <SlideTable className="role-table" aria-label="스킬, 훅, CI가 맡는 일" columns={['', '스킬', '훅', 'CI']}>
+          <tr data-step="1"><th scope="row">작동 조건</th><td>선택되고 제대로 읽혀야 함</td><td>이벤트가 일어나면 항상</td><td>PR마다 항상</td></tr>
+          <tr data-step="1"><th scope="row">작동 시점</th><td>작업 중</td><td>작업 중 (턴 종료 직전)</td><td>PR을 열 때, 병합 전</td></tr>
+          <tr data-step="2"><th scope="row">잘 맞는 일</th><td>판단이 필요한 절차</td><td>매번 같은 방식으로 지킬 검사</td><td>외부 시스템과의 연결, 최종 판정</td></tr>
+          <tr data-step="3"><th scope="row">이 사례에서</th><td>같은 역할의 엔드포인트를 찾고, 모르는 것은 보고</td><td>스킬의 검증 판정(3장), 변경 메모 요구</td><td>Jira 확인 요청, 병합 전 계약 검증</td></tr>
+        </SlideTable>
+        <p className="takeaway takeaway-fail" data-step="4"><strong>주의</strong> · 훅은 완전한 강제 경계가 아니라 안전장치입니다. 사람이 직접 고친 변경이나 훅을 신뢰하지 않은 환경은 훅을 거치지 않으므로, 같은 계약 테스트를 CI에 두고 최종 판정은 CI가 맡습니다.</p>
       </Slide>
 
       <ChapterCover

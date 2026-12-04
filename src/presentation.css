@@ -512,7 +512,7 @@ code { word-break: normal; }
   border-left: 2px solid var(--line);
 }
 .source-branch > .terminal { align-self: start; }
-.source-branch > .terminal, .skill-grid .terminal, .trigger-frontmatter {
+.terminal, .trigger-frontmatter {
   --syntax-keyword: #d9baff;
   --syntax-call: #a8d8ff;
   --syntax-type: #f5cf8f;
@@ -984,6 +984,12 @@ code { word-break: normal; }
 .axes-table thead th:last-child { width: 24%; }
 .result-table { font-variant-numeric: var(--font-variant-numeric-aligned); }
 .result-table :is(td, thead th:not(:first-child)) { text-align: center; }
+.contract-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--column-gap); align-items: start; }
+.contract-layout > * { min-width: 0; }
+.contract-layout .terminal { line-height: var(--line-height-source-file); }
+.role-table { table-layout: fixed; }
+.role-table thead th:first-child { width: 16%; }
+.role-table tbody th { color: var(--accent); }
 .takeaway-muted { border-color: var(--muted); background: var(--soft); font-weight: var(--font-weight-regular); }
 .hook-outcomes {
   display: grid;
