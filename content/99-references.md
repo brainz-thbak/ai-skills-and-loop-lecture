@@ -111,6 +111,15 @@ toc: 참고 문헌
 <p class="reference-entry" id="ref-35"><strong><a class="cite" href="#ref-35">[35]</a> Thoughtworks.</strong> <em>Technology Radar — Ralph loop.</em><br/>
 <a href="https://www.thoughtworks.com/radar/techniques/ralph-loop" rel="noopener noreferrer" target="_blank">https://www.thoughtworks.com/radar/techniques/ralph-loop</a></p>
 
+<p class="reference-entry" id="ref-36"><strong><a class="cite" href="#ref-36">[36]</a> Garry Tan.</strong> <em>gstack.</em> GitHub.<br/>
+<a href="https://github.com/garrytan/gstack" rel="noopener noreferrer" target="_blank">https://github.com/garrytan/gstack</a></p>
+
+<p class="reference-entry" id="ref-37"><strong><a class="cite" href="#ref-37">[37]</a> Lauren Tan.</strong> <em>pstack.</em> Cursor plugins, GitHub.<br/>
+<a href="https://github.com/cursor/plugins/tree/main/pstack" rel="noopener noreferrer" target="_blank">https://github.com/cursor/plugins/tree/main/pstack</a></p>
+
+<p class="reference-entry" id="ref-38"><strong><a class="cite" href="#ref-38">[38]</a> Michael Denyer.</strong> <em>pstack-claude — pstack port for Claude Code, Codex, and other agent harnesses.</em> GitHub.<br/>
+<a href="https://github.com/michael-denyer/pstack-claude" rel="noopener noreferrer" target="_blank">https://github.com/michael-denyer/pstack-claude</a></p>
+
 <p><small>참고 문헌은 공식 도구 문서, 실무 사례, 학술 연구를 구분하여 사용했습니다. 연구에서 보고한 개선 수치를 현재 Codex의 일반적인 성공률로 환산하지 않습니다.</small></p>
 
 <footer class="footer"><span>스킬과 피드백 루프로 품질 높이기 · 강의 노트</span><span>가상의 개발 사례는 설명을 위한 예시이며 실제 성능 측정 결과가 아닙니다.</span></footer>

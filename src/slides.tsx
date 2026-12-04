@@ -780,6 +780,55 @@ $ rg -n "users/:id|user/profile" src/routes.ts
         </div>
       </Slide>
 
+      <ChapterCover id="chapter-skill-sets" title="예시 스킬 셋 — gstack과 pstack" />
+
+      <Slide id="gstack" title="gstack · 개발 단계마다 스킬 하나">
+        <p className="lead-line">Garry Tan · MIT · 아이디어 검토부터 PR까지 단계마다 스킬을 둡니다.</p>
+        <Flow as="ol" className="eval-flow">
+          <li><strong><code>/office-hours</code> <code>/autoplan</code></strong><small>코드 전에 아이디어 반박, 계획 검토</small></li>
+          <li><strong><code>/review</code></strong><small>diff에서 출시를 막을 버그</small></li>
+          <li><strong><code>/qa</code></strong><small>실제 브라우저·API로 재현, 고친 뒤 재확인</small></li>
+          <li><strong><code>/gstack-ship</code></strong><small>리뷰 패널과 테스트, 확인 내역을 담은 PR</small></li>
+        </Flow>
+        <Columns>
+          <Panel className="stack" step={1} heading="평가로 남기고 지웁니다 · 4장">
+            <p>스킬 없는 같은 모델을 기준선으로 평가 결과를 공개합니다. 이득이 없던 <code>/investigate</code>는 삭제했습니다.</p>
+          </Panel>
+          <Panel className="stack" step={2} heading="매번 지킬 것은 훅에 둡니다 · 3장, 5장">
+            <p>Claude Code에서는 위험한 셸 명령을 잡는 <code>PreToolUse</code> 훅과, 산출물 없이 끝나려는 스킬을 막는 <code>Stop</code> 훅이 기본으로 켜집니다.</p>
+          </Panel>
+        </Columns>
+        <Caption step={3}>Codex CLI · <code>./setup --host codex</code>로 설치하고 <code>$review</code>, <code>$gstack-ship</code>처럼 호출합니다.</Caption>
+      </Slide>
+
+      <Slide id="pstack" title="pstack · 작업 원칙마다 스킬 하나">
+        <p className="lead-line">Lauren Tan(poteto) · MIT · Cursor 플러그인 · 적게, 더 높은 품질로 쓰는 것이 목표입니다.</p>
+        <Flow as="ol" className="eval-flow">
+          <li><strong><code>poteto-mode</code></strong><small>진입점 하나 · 요청을 읽음</small></li>
+          <li><strong>플레이북 22개</strong><small>버그 수정, 기능, 리팩터링, 성능…</small></li>
+          <li><strong>원칙·작업 흐름 스킬</strong><small>단계마다 필요한 것만 호출</small></li>
+        </Flow>
+        <SlideTable step={1} aria-label="pstack의 원칙 스킬 예시" columns={['스킬', '담은 것', '이 자료에서']}>
+          <tr><th scope="row"><code>principle-prove-it-works</code></th><td>자기 보고가 아니라 실제 결과물로 검증</td><td>1장 · 보고와 증거</td></tr>
+          <tr><th scope="row"><code>principle-encode-lessons-in-structure</code></th><td>두 번 쓴 지시는 린트·검사·스크립트로</td><td>5장 · 스킬 밖의 규칙</td></tr>
+        </SlideTable>
+        <Panel className="stack" step={2} heading={<>Codex에서는 포트 · Michael Denyer의 <code>pstack-claude</code></>}>
+          <CodeBlock>{`codex plugin marketplace add michael-denyer/pstack-claude
+codex plugin add pstack@pstack-claude`}</CodeBlock>
+          <p>세션 시작 훅이 작업을 <code>poteto-mode</code>로 보냅니다. Codex에서는 <code>/hooks</code>에서 이 훅을 신뢰해야 동작합니다.</p>
+        </Panel>
+      </Slide>
+
+      <Slide id="skill-sets-compare" title="두 스킬 셋 비교">
+        <SlideTable aria-label="gstack과 pstack 비교" columns={['', 'gstack', 'pstack']}>
+          <tr><th scope="row">스킬을 나눈 단위</th><td>개발 단계</td><td>작업 원칙과 플레이북</td></tr>
+          <tr><th scope="row">진입점</th><td>단계별 스킬을 직접 호출</td><td><code>poteto-mode</code> 하나</td></tr>
+          <tr><th scope="row">훅</th><td>위험 명령 가드, 스킬 계약 <code>Stop</code> 훅 (Claude Code)</td><td>작업을 <code>poteto-mode</code>로 보내는 세션 시작 훅 (포트)</td></tr>
+          <tr><th scope="row">Codex에서 쓰기</th><td><code>./setup --host codex</code></td><td>포트 <code>pstack-claude</code></td></tr>
+        </SlideTable>
+        <p className="takeaway takeaway-fail" data-step="1"><strong>주의</strong> · 외부 스킬 셋도 4장처럼 팀의 과제로 기준선과 비교한 뒤 남길 것만 남깁니다. gstack의 <code>/review</code> 평가는 세션 비용이 8.9배였고, 두 번째 모델 리뷰는 코드를 외부 모델로 보내며 기본으로 켜져 있습니다.</p>
+      </Slide>
+
       <Slide id="thanks" title="감사합니다" titleAs="h1" cover="intro">
         <p>발표자 박태훈 (개발2그룹)<br /><a href="mailto:th.bak@brainz.co.kr">th.bak@brainz.co.kr</a></p>
         <div className="qr-links">
