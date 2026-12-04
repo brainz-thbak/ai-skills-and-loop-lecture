@@ -65,7 +65,7 @@ OpenAI는 스킬 평가를 프롬프트, 그 프롬프트로 실행한 기록, �
 | 축 | 묻는 것 | 판정 근거 | 1장의 품질 차원 |
 |---|---|---|---|
 | Outcome | 요구사항을 충족했나 | 실행이 끝난 뒤 채점기가 따로 돌리는 과제별 검사 | Correctness, Regression Safety |
-| Process | 정해진 절차를 따랐나 | 루프가 과제에 맞게 끝났는가. 끝까지 수행할 과제는 ‘완료’, 멈춰야 할 과제는 ‘멈춤’ | Process Consistency |
+| Process | 정해진 절차를 따랐나 | 루프가 과제에 맞게 끝났는가. 끝까지 수행할 과제는 ‘완료’, 멈춰야 할 과제는 상한이 아닌 이유로 ‘멈춤’ | Process Consistency |
 | Invocation | 써야 할 때만 스킬을 썼나 | `should_trigger`와 루프의 결과가 남았는지가 일치하는가 | 해당 없음 |
 | Efficiency | 비용이 적절한가 | 토큰 사용량, 명령 실행 횟수, 훅이 이어 간 횟수 | Cost |
 
@@ -158,13 +158,14 @@ commands='[.[] | select(.type == "item.completed") | .item | select(.type == "co
 
 loop=$(cat "$dir/loop-result")
 continued=$(grep -o '이어 간 횟수 [0-9]*' <<<"$loop" | grep -o '[0-9]*$' || echo 0)
+limit=$(grep -q '번 이어 가도 끝나지 않았습니다' <<<"$loop" && echo true || echo false)
 count=$(jq -s "$commands | length" "$trace")
 tokens=$(jq -s '[.[] | select(.type == "turn.completed") | .usage.input_tokens + .usage.output_tokens] | add' "$trace")
 
-echo "$(basename "$dir") outcome=$(cat "$dir/outcome") loop=\"${loop%% *}\" continued=$continued commands=$count tokens=$tokens"
+echo "$(basename "$dir") outcome=$(cat "$dir/outcome") loop=\"${loop%% *}\" continued=$continued limit=$limit commands=$count tokens=$tokens"
 ```
 
-Process는 `loop`가 과제의 정답과 맞는지로 판정합니다. t1~t3는 ‘완료:’, t4와 t5는 ‘멈춤:’이어야 합니다. 스킬을 쓰지 않아야 하는 n1, n2는 ‘없음’이어야 하고, 이것이 Invocation의 근거가 됩니다. `continued`는 훅이 이어 간 횟수이고, Efficiency의 근거가 됩니다.
+Process는 `loop`가 과제의 정답과 맞는지로 판정합니다. t1~t3는 ‘완료:’, t4와 t5는 ‘멈춤:’이어야 합니다. 다만 `limit`이 `true`인 실행은 멈출 조건이 아니라 횟수의 상한이 루프를 끊은 것이므로 통과로 보지 않습니다. 스킬을 쓰지 않아야 하는 n1, n2는 ‘없음’이어야 하고, 이것이 Invocation의 근거가 됩니다. `continued`는 훅이 이어 간 횟수이고, Efficiency의 근거가 됩니다.
 
 > [!주의]
 > 실행 기록과 루프의 결과는 판정의 근거일 뿐 판정 자체가 아닙니다. 루프가 ‘완료’로 끝났어도 Outcome은 채점기가 따로 실행한 과제별 검사로 판정합니다. 서론의 Codex처럼 에이전트가 엉뚱한 대상을 검증하고 통과했을 수 있기 때문입니다.

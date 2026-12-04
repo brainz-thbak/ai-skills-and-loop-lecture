@@ -44,11 +44,7 @@ button { font: inherit; }
 
 /* Top bar */
 .topbar { position: relative; height: 68px; border-bottom: 1px solid #d3dcdb; background: rgba(255,255,255,.85); }
-.topbar-inner { max-width: 1330px; padding: 0 34px; margin: auto; height: 100%; display:flex; align-items:center; justify-content:space-between; gap:20px; }
-.identity { display:flex; align-items: baseline; gap: 12px; min-width:0; }
-.identity-mark { width: 12px; height: 12px; flex:none; background: var(--accent); display:inline-block; border-radius:2px; transform:rotate(45deg); }
-.identity-name { font-size:12px; letter-spacing:.13em; font-weight:800; text-transform:uppercase; color:#374c50; }
-.identity-desc { color:var(--faint); font-size:12px; white-space: nowrap; }
+.topbar-inner { max-width: 1330px; padding: 0 34px; margin: auto; height: 100%; display:flex; align-items:center; justify-content:flex-end; gap:20px; }
 .topbar-end { display:flex;align-items:center;gap:14px; }
 .page-switch { display:flex; gap:2px; padding:3px; border:1px solid var(--hairline); border-radius:6px; background:#fff; }
 .page-switch a,.print-action { white-space:nowrap; }
@@ -71,8 +67,6 @@ button { font: inherit; }
 .toc a.active { color:var(--accent);border-color:var(--accent);font-weight:750;background:linear-gradient(90deg,#d9e9e4 0%,transparent 97%); }
 .toc-num { display:inline-block; width:22px;flex:0 0 22px; color:#8d999d; font-variant-numeric:tabular-nums; }
 .toc a.active .toc-num { color:var(--accent); }
-.aside-bottom {border-top:1px solid #d3dcdb;margin-top:27px;padding:18px 8px;color:var(--muted);font-size:12px;line-height:1.75;}
-.aside-bottom strong {color:#4a5d61;}
 .main { min-width:0; padding-top:44px; }
 
 /* Sheets */
@@ -263,7 +257,6 @@ code:not(pre code) { font:.87em var(--font-mono); color:#1e5862; background:#eaf
   #mobile-toc nav a { font-size:12px; text-decoration:none; padding:7px 0; }
   :root { --sheet-gap:16px; }
 }
-@media(max-width:740px) { .identity-desc { display:none; } }
 @media(max-width:620px) {
   .topbar-inner { padding:0 16px; }
   .page-count { display:none; }

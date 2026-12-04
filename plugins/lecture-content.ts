@@ -183,7 +183,7 @@ function renderSections(chapters: Chapter[]): string {
 
 // 원고 폴더를 장별 일반 마크다운으로 내보내는 설정. 결과는 사이트의 <out>/<원고 파일 이름> 에 놓인다.
 export type MarkdownExport = { dir: string; out: string; title: string };
-type NotesPage = { dir: string; summary: boolean };
+type NotesPage = { dir: string };
 
 export function lectureContent(
   pages: Record<string, NotesPage>,
@@ -227,10 +227,9 @@ export function lectureContent(
         const page = pages[basename(ctx.filename)];
         if (!page) return html;
         const chapters = loadChapters(resolve(root, page.dir));
-        const cover = renderToStaticMarkup(createElement(NotesCover, { summary: page.summary }));
+        const cover = renderToStaticMarkup(createElement(NotesCover));
         const sourceHtml = `<div class="source" id="source">${cover}${renderSections(chapters)}</div>`;
         return html.replace('<!-- lecture:notes -->', () => renderToString(createElement(Notes, {
-          summary: page.summary,
           sourceHtml,
           chapters: chapters.map((chapter) => ({
             id: chapter.id,

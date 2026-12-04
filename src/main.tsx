@@ -14,5 +14,5 @@ if (root && article) {
       label: section.dataset.toc ?? '',
     }];
   });
-  hydrateRoot(root, <Notes summary={document.body.dataset.notes === 'summary'} sourceHtml={article.innerHTML} chapters={chapters} />);
+  hydrateRoot(root, <Notes sourceHtml={article.innerHTML} chapters={chapters} />);
 }
