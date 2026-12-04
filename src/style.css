@@ -25,7 +25,7 @@
   --sheet-pad-bottom: 20mm;
   --sheet-gap: 28px;
   --sheet-zoom: 1;
-  --toc-width: 240px;
+  --toc-width: 290px;
   --base-font: 14px;
   --article-leading: 1.78;
   --font-sans: "Pretendard", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -65,7 +65,7 @@ button { font: inherit; }
 .aside { position:sticky; top:0; align-self:start; height:100vh; overflow-y:auto; padding-top:52px; padding-bottom:26px; scrollbar-width:thin; }
 .aside-label { display:block; color:var(--faint);font-size:11px;font-weight:800;letter-spacing:.16em;margin: 0 0 16px 12px; }
 .toc { display:flex;flex-direction:column;gap:2px;border-left:1px solid #cfd9d8; }
-.toc a { display:flex; gap:13px; padding:11px 14px; border-left:2px solid transparent; margin-left:-1px; font-size:13px; line-height:1.55; color:#5f6d76; text-decoration:none;transition:color .18s,border-color .18s,background .18s; }
+.toc a { display:flex; gap:13px; padding:11px 14px; border-left:2px solid transparent; margin-left:-1px; font-size:13px; line-height:1.55; white-space:nowrap; color:#5f6d76; text-decoration:none;transition:color .18s,border-color .18s,background .18s; }
 .toc a:hover { color:var(--accent); }
 .toc a.active { color:var(--accent);border-color:var(--accent);font-weight:750;background:linear-gradient(90deg,#d9e9e4 0%,transparent 97%); }
 .toc-num { display:inline-block; width:22px;flex:0 0 22px; color:#8d999d; font-variant-numeric:tabular-nums; }
@@ -250,7 +250,7 @@ code:not(pre code) { font:.87em var(--font-mono); color:#1e5862; background:#eaf
 .footer { border-top:1px solid var(--hairline); margin-top:22px; padding:12px 0 0; color:#7c8c91; font-size:10.5px; line-height:1.7; display:flex; justify-content:space-between; gap:12px; }
 
 #mobile-toc { display:none; }
-@media(max-width:1150px) { :root { --toc-width:205px; } .document-grid { column-gap:32px; } .topbar-inner,.document-grid { padding-left:26px; padding-right:26px; } }
+@media(max-width:1150px) { .document-grid { column-gap:32px; } .topbar-inner,.document-grid { padding-left:26px; padding-right:26px; } }
 @media(max-width:920px) {
   .document-grid { display:block; padding:0 16px 64px; }
   .aside { display:none; }
