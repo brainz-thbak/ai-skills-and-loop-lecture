@@ -29,8 +29,9 @@
   --base-font: 14px;
   --article-leading: 1.78;
   --font-sans: "Pretendard", "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-  /* 영문·기호는 JetBrains Mono 로 정렬을 지키고, JetBrains Mono 에 없는 한글은 Pretendard 로 그린다. */
-  --font-mono: "JetBrains Mono Variable", "Pretendard Variable", monospace;
+  /* 영문·기호는 JetBrains Mono 로 그린다. 웹폰트에 없는 상자 그리기 문자(├──)는 시스템 고정폭 글꼴로,
+     고정폭 글꼴에 없는 한글은 Pretendard 로 그린다. */
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Pretendard Variable", monospace;
 }
 *,*::before,*::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 32px; }

@@ -96,6 +96,21 @@ toc: 참고 문헌
 <p class="reference-entry" id="ref-30"><strong><a class="cite" href="#ref-30">[30]</a> OpenAI.</strong> <em>Codex CLI 0.172.0.</em> <code>codex exec</code>의 표준 오류 로그 설정.<br/>
 <a href="https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/exec/src/lib.rs#L270-L276" rel="noopener noreferrer" target="_blank">https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/exec/src/lib.rs#L270-L276</a></p>
 
+<p class="reference-entry" id="ref-31"><strong><a class="cite" href="#ref-31">[31]</a> Atlassian Developer.</strong> <em>The Jira Cloud platform REST API v2 — Issues: Create issue.</em><br/>
+<a href="https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/#api-rest-api-2-issue-post" rel="noopener noreferrer" target="_blank">https://developer.atlassian.com/cloud/jira/platform/rest/v2/api-group-issues/#api-rest-api-2-issue-post</a></p>
+
+<p class="reference-entry" id="ref-32"><strong><a class="cite" href="#ref-32">[32]</a> Pact Foundation.</strong> <em>Pact JS — Consumer Tests.</em><br/>
+<a href="https://docs.pact.io/implementation_guides/javascript/docs/consumer" rel="noopener noreferrer" target="_blank">https://docs.pact.io/implementation_guides/javascript/docs/consumer</a></p>
+
+<p class="reference-entry" id="ref-33"><strong><a class="cite" href="#ref-33">[33]</a> Pact Foundation.</strong> <em>Pact JS — Provider Verification.</em><br/>
+<a href="https://docs.pact.io/implementation_guides/javascript/docs/provider" rel="noopener noreferrer" target="_blank">https://docs.pact.io/implementation_guides/javascript/docs/provider</a></p>
+
+<p class="reference-entry" id="ref-34"><strong><a class="cite" href="#ref-34">[34]</a> Geoffrey Huntley.</strong> <em>Ralph Wiggum as a "software engineer".</em><br/>
+<a href="https://ghuntley.com/ralph/" rel="noopener noreferrer" target="_blank">https://ghuntley.com/ralph/</a></p>
+
+<p class="reference-entry" id="ref-35"><strong><a class="cite" href="#ref-35">[35]</a> Thoughtworks.</strong> <em>Technology Radar — Ralph loop.</em><br/>
+<a href="https://www.thoughtworks.com/radar/techniques/ralph-loop" rel="noopener noreferrer" target="_blank">https://www.thoughtworks.com/radar/techniques/ralph-loop</a></p>
+
 <p><small>참고 문헌은 공식 도구 문서, 실무 사례, 학술 연구를 구분하여 사용했습니다. 연구에서 보고한 개선 수치를 현재 Codex의 일반적인 성공률로 환산하지 않습니다.</small></p>
 
 <footer class="footer"><span>스킬과 피드백 루프로 품질 높이기 · 강의 노트</span><span>가상의 개발 사례는 설명을 위한 예시이며 실제 성능 측정 결과가 아닙니다.</span></footer>
