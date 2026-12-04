@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import {
-  Caption, ChapterCover, CodeBlock, Columns, Flow, Message, Panel, ProfilePreview, Slide, SlideTable,
+  Caption, ChapterCover, CodeBlock, Columns, Flow, Message, Panel, ProfilePreview, QrLink, Slide, SlideTable,
 } from './slide-ui.tsx';
 import { SkillFilesSlide } from './skill-files-slide.tsx';
 
@@ -777,6 +777,10 @@ $ rg -n "users/:id|user/profile" src/routes.ts
 
       <Slide id="thanks" title="감사합니다" titleAs="h1" cover="intro">
         <p>발표자 박태훈 (개발2그룹)<br /><a href="mailto:th.bak@brainz.co.kr">th.bak@brainz.co.kr</a></p>
+        <div className="qr-links">
+          <QrLink href="https://brainz-thbak.github.io/ai-skills-and-loop-lecture/" label="강의 노트" />
+          <QrLink href="mailto:th.bak@brainz.co.kr" label="이메일" />
+        </div>
       </Slide>
     </>
   );

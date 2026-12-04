@@ -1,3 +1,4 @@
+import { create as createQr } from 'qrcode';
 import { Children } from 'react';
 import type { ComponentPropsWithoutRef, HTMLAttributes, ReactNode } from 'react';
 
@@ -133,5 +134,28 @@ export function ProfilePreview({ alertStep }: { alertStep?: number }) {
         <strong>Kim</strong>
       </div>
     </div>
+  );
+}
+
+type QrLinkProps = { href: string; label: ReactNode };
+
+// 어두운 표지 위에서도 읽히도록 흰 바탕과 4모듈 여백(quiet zone)을 둔다.
+export function QrLink({ href, label }: QrLinkProps) {
+  const { modules } = createQr(href, { errorCorrectionLevel: 'M' });
+  const size = modules.size;
+  let path = '';
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (modules.get(x, y)) path += `M${x + 4} ${y + 4}h1v1h-1z`;
+    }
+  }
+  return (
+    <a className="qr-link" href={href}>
+      <svg viewBox={`0 0 ${size + 8} ${size + 8}`} shapeRendering="crispEdges" aria-hidden="true">
+        <rect width={size + 8} height={size + 8} fill="#fff" />
+        <path d={path} fill="#000" />
+      </svg>
+      <span>{label}</span>
+    </a>
   );
 }
