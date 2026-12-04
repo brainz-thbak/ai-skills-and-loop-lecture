@@ -740,55 +740,43 @@ $ rg -n "users/:id|user/profile" src/routes.ts
         <p className="takeaway takeaway-fail" data-step="4"><strong>주의</strong> · 훅은 완전한 강제 경계가 아니라 안전장치입니다. 사람이 직접 고친 변경이나 훅을 신뢰하지 않은 환경은 훅을 거치지 않으므로, 같은 계약 테스트를 CI에 두고 최종 판정은 CI가 맡습니다.</p>
       </Slide>
 
-      <ChapterCover
-        id="chapter-conclusion"
-        title="결론"
-        subtitle="에이전트의 확신보다 검증 가능한 증거가 중요합니다."
-      />
+      <ChapterCover id="chapter-conclusion" title="결론" />
 
-      <Slide id="two-loops" aliases="start" title="처음 보고에 어떤 근거가 붙었나">
-        <Columns className="profile-scene">
-          <ProfilePreview />
-          <div className="stack conversation">
-            <Message>
-              <Caption>Codex · 처음 완료 보고</Caption>
-              <p>사용자 조회 API에 <code>avatarUrl</code> 필드를 추가하고 응답 타입을 갱신했습니다. 관련 테스트를 추가했으며 전체 테스트가 통과합니다. 로컬 서버에서 <code>GET /api/v2/users/:id</code>를 호출해 응답에 필드가 포함된 것도 확인했습니다.</p>
-            </Message>
-            <Message variant="report" step={1}>
-              <Caption>증거가 붙은 완료 보고</Caption>
-              <p>프로필 화면이 호출하는 <code>GET /users/:id</code><br /><code>/users/42</code> · <code>https://cdn.example.com/avatars/42.png</code><br /><code>/users/7</code> · <code>null</code> (이미지 미등록)</p>
-              <Caption>확인 범위 밖 · 다른 클라이언트의 호출 여부</Caption>
-            </Message>
-          </div>
-        </Columns>
-        <Flow as="ol" step={1}><li>대상과 증거</li><li>작업 프로토콜</li><li>진단과 멈춤</li><li>스킬 평가</li><li>훅과 CI</li></Flow>
-        <Columns step={2}>
-          <p><strong>작업 중</strong> · 실패 출력으로 코드 수정</p>
-          <p><strong>실사용 후</strong> · 평가 과제로 스킬 수정</p>
-        </Columns>
+      <Slide id="recap" aliases="two-loops start" title="서론의 장면에 대해 각 장이 한 일">
+        <SlideTable className="recap-table" aria-label="각 장이 서론의 장면에 대해 한 일과 남긴 것" columns={['장', '서론의 장면에 대해 한 일', '남긴 것']}>
+          <tr data-step="1"><th scope="row">1장</th><td>보고와 증거를 나누고, 증거가 무엇을 증명하는지 따졌다</td><td>다섯 가지 품질 기준과 판정</td></tr>
+          <tr data-step="2"><th scope="row">2장</th><td>대상을 정하는 순서를 작업 프로토콜로 남겼다</td><td><code>SKILL.md</code>, <code>verify.sh</code></td></tr>
+          <tr data-step="3"><th scope="row">3장</th><td>실패 메시지로 진단하고, 훅으로 검증과 수정을 자동으로 반복하게 했다</td><td><code>scripts/loop-stop.sh</code>, <code>.codex/hooks.json</code></td></tr>
+          <tr data-step="4"><th scope="row">4장</th><td>스킬을 바꾼 결과를 여러 과제로 평가했다</td><td>평가 과제, 채점 스크립트</td></tr>
+          <tr data-step="5"><th scope="row">5장</th><td>프런트엔드 코드를 볼 수 없을 때도 확인 요청과 계약 검사가 매번 일어나게 했다</td><td>변경 메모 훅, <code>contract-changes/</code>, CI 워크플로, 프런트엔드 계약</td></tr>
+        </SlideTable>
+        <Flow as="ol" step={6} className="eval-flow">
+          <li><strong>스킬</strong><small>반복할 작업 방법을 정의</small></li>
+          <li><strong>평가</strong><small>그 방법이 결과를 낫게 하는지 확인</small></li>
+          <li><strong>피드백 루프</strong><small>드러난 차이를 다음 행동과 다음 스킬에 반영</small></li>
+        </Flow>
       </Slide>
 
       <Slide id="closing" title="팀의 반복 업무 하나에서 시작합니다">
-        <div className="closing-content">
-          <div className="stack closing-plan" data-until="4">
-            <div className="closing-examples detail"><span>API 응답 변경</span><span>의존성 업데이트</span><span>릴리스 점검</span></div>
-            <Flow as="ol" className="detail" step={1}><li>과제 5~10개와 합격 기준</li><li>스킬 없는 기준선</li><li>최소 스킬 평가</li><li>반복 실패 반영</li><li>보류 과제 확인</li></Flow>
-            <ul className="detail split" data-step="2">
-              <li>스킬이 필요한 요청과 필요하지 않은 요청을 구분했는가?</li>
-              <li>완료 기준을 고친 코드가 아니라 요구사항과 그 소비자 쪽에서 정했는가?</li>
-              <li>결과와 과정에 각각 확인할 수 있는 판정 기준이 있는가?</li>
-              <li>실행하지 않은 검사를 실행했다고 보고하지 않는가?</li>
-              <li>같은 실패가 반복될 때 멈추고 사람에게 넘기는 조건이 있는가?</li>
-              <li>스킬을 바꾼 뒤 같은 조건의 여러 과제로, 그리고 개선에 쓰지 않은 과제로 다시 평가했는가?</li>
-              <li>매번 지켜야 할 검사가 스킬에만 적혀 있지 않은가?</li>
-            </ul>
-            <Caption step={3}>찾을 수 있는 정보 · 실행할 수 있는 검사 · 관찰할 수 있는 실패 · 근거를 보여 주는 보고</Caption>
-          </div>
-          <div className="stack closing-question" data-step="4">
-            <p>팀의 반복 업무 가운데 어떤 작업을 가장 먼저 평가 가능한 절차로 바꿀 수 있을까요?</p>
-            <nav className="closing-links" aria-label="강의 자료"><a href="./">강의 본문</a><a href="./#references">참고 문헌</a></nav>
-          </div>
+        <div className="stack">
+          <div className="closing-examples detail"><span>API 응답 변경</span><span>의존성 업데이트</span><span>릴리스 점검</span></div>
+          <Flow as="ol" className="detail" step={1}><li>과제 5~10개와 합격 기준</li><li>스킬 없는 기준선</li><li>최소 스킬 평가</li><li>반복 실패를 맞는 곳에 · 판단은 스킬, 매번 지킬 검사는 훅과 CI, 저장소의 사실은 <code>AGENTS.md</code></li><li>보류 과제 확인</li></Flow>
+          <p className="takeaway" data-step="2">목적은 스킬 도입이 아닙니다. 어떤 작업은 스킬보다 테스트 하나를 더하는 편이 낫고, 어떤 작업은 절차를 표준화할수록 비용이 줄어듭니다. 어느 쪽인지는 평가 결과가 정하게 합니다.</p>
+          <ul className="detail split" data-step="3">
+            <li>스킬이 필요한 요청과 필요하지 않은 요청을 구분했는가?</li>
+            <li>완료 기준을 고친 코드가 아니라 요구사항과 그 소비자 쪽에서 정했는가?</li>
+            <li>결과와 과정에 각각 확인할 수 있는 판정 기준이 있는가?</li>
+            <li>실행하지 않은 검사를 실행했다고 보고하지 않는가?</li>
+            <li>같은 실패가 반복될 때 멈추고 사람에게 넘기는 조건이 있는가?</li>
+            <li>스킬을 바꾼 뒤 같은 조건의 여러 과제로, 그리고 개선에 쓰지 않은 과제로 다시 평가했는가?</li>
+            <li>매번 지켜야 할 검사가 스킬에만 적혀 있지 않은가?</li>
+          </ul>
+          <Caption step={4}>찾을 수 있는 정보 · 실행할 수 있는 검사 · 관찰할 수 있는 실패 · 근거를 보여 주는 보고</Caption>
         </div>
+      </Slide>
+
+      <Slide id="thanks" title="감사합니다" titleAs="h1" cover="intro">
+        <p>발표자 박태훈 (개발2그룹)<br /><a href="mailto:th.bak@brainz.co.kr">th.bak@brainz.co.kr</a></p>
       </Slide>
     </>
   );

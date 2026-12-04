@@ -30,7 +30,6 @@
   --font-size-cover-description: clamp(1.125rem, 1.875vw, 2rem);
   --font-size-chapter-title: clamp(2.2rem, 4.65vw, 5.7rem);
   --font-size-chapter-number: clamp(1.1rem, 1.7vw, 1.65rem);
-  --font-size-closing-question: clamp(1.65rem, 3.8vw, 3.75rem);
 
   /* Navigation and controls */
   --font-size-navigation: .875rem;
