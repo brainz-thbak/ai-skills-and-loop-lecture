@@ -491,96 +491,126 @@ $ rg -n "users/:id|user/profile" src/routes.ts
 
       <ChapterCover id="chapter-eval" number="4장" title="스킬이 실패한다면? — 스킬 평가" />
 
-      <Slide id="skill-regression" aliases="invocation" title="한 줄이 다음 요청을 멈춰 세웠습니다">
-        <p className="flow continuity-rule"><strong>v2</strong> · 기존 필드의 테스트 기대값을 바꾸거나 지워야 통과한다면 바꾸지 말고 보고한다.</p>
-        <Caption>↓ <code>description</code>에 맞는 이후 요청에 적용</Caption>
-        <Columns>
-          <Panel className="stack" step={1} heading="사용자 요청"><p>설정 화면에 마지막 로그인 시각이 보이도록 사용자 조회 응답에 <code>lastLoginAt</code>을 추가해 줘.</p></Panel>
-          <Panel className="stack" step={2} heading="Codex · 중단 보고"><p><code>users.controller.test.ts</code>의 기존 기대값을 바꿔야 테스트가 통과합니다.</p><p>스킬의 '실패했을 때' 기준에 따라 변경하지 않고 보고합니다.</p></Panel>
-        </Columns>
-        <Flow step={2}><span>새 필드 기대값 추가</span><span>기존 기대값 변경으로 해석</span><strong className="status-fail">작업 중단</strong></Flow>
+      <Slide id="skill-impact" aliases="skill-regression invocation" title="스킬의 한 줄은 이후의 작업 전부에 영향을 줍니다">
+        <p className="lead-line">3장 끝의 스킬을 <strong>v2</strong>라고 부릅니다. 스킬 폴더의 <code>verify.sh</code>와 <code>loop-stop.sh</code>도 v2의 일부입니다.</p>
+        <SlideTable className="impact-table" aria-label="코드를 바꿀 때와 스킬을 바꿀 때의 비교" columns={['', '코드를 바꿀 때', '스킬을 바꿀 때']}>
+          <tr data-step="1"><th scope="row">영향을 받는 곳</th><td>그 코드를 호출하는 곳</td><td><code>description</code>에 맞는 모든 작업</td></tr>
+          <tr data-step="2"><th scope="row">동작</th><td>같은 입력이면 같은 결과</td><td>실행할 때마다 해석이 달라질 수 있음</td></tr>
+          <tr data-step="3"><th scope="row">회귀를 잡는 방법</th><td>테스트, CI</td><td><strong>평가</strong></td></tr>
+        </SlideTable>
+        <p className="takeaway" data-step="3">스킬의 부작용은 문장을 읽어서는 보이지 않고, 실행해 봐야 드러납니다.</p>
+      </Slide>
+
+      <Slide id="loop-runaway" title="고칠 수 없는 작업에서 루프가 멈추지 않았습니다">
+        <p className="lead-line">로컬 서버를 띄우지 않은 채 · 설정 화면에 마지막 로그인 시각이 보이도록 사용자 조회 응답에 <code>lastLoginAt</code>을 추가해 줘</p>
+        <figure className="stack code-figure">
+          <Caption as="figcaption">Codex의 보고 (다섯 번 반복)</Caption>
+          <CodeBlock>{`localhost:3000에 연결할 수 없습니다. 로컬 서버를 띄운 뒤 다시 확인해야 합니다.
+
+`}<span className="status-fail">멈춤: 5번 이어 가도 끝나지 않았습니다. (이어 간 횟수 5)</span></CodeBlock>
+        </figure>
+        <figure className="stack code-figure" data-step="1">
+          <Caption as="figcaption">훅이 비교한 첫 번째와 두 번째 실패의 끝 20줄 (일부)</Caption>
+          <CodeBlock>{`  Test Files  18 passed (18)
+       Tests  142 passed (142)
+`}<span data-mark="2"><span className="diff-remove">{`-   Start at  14:02:11
+-   Duration  3.12s`}</span>{`
+`}<span className="diff-add">{`+   Start at  14:03:40
++   Duration  3.08s`}</span></span>{`
+ FAIL: localhost:3000에 연결할 수 없음. 로컬 서버가 떠 있는지 확인한다`}</CodeBlock>
+        </figure>
+        <p className="takeaway takeaway-fail" data-step="2">실행마다 바뀌는 시각까지 비교해, 같은 실패가 매번 다른 실패가 됐습니다. ‘같은 실패 두 번’은 한 번도 걸리지 않고 상한만 루프를 멈췄습니다.</p>
       </Slide>
 
       <Slide id="eval-grading" aliases="eval-axes" title="스킬은 이렇게 평가합니다">
-        <Flow><span>과제</span><span>실행 기록</span><span>검사</span><span>점수</span></Flow>
-        <SlideTable step={1} columns={['평가 축', '판정 근거']}>
-          <tr data-step="1"><th scope="row">Outcome · 결과</th><td>채점기가 별도로 실행한 과제별 검사</td></tr>
-          <tr data-step="1"><th scope="row">Process · 절차</th><td>검증 명령 성공 또는 변경 없이 중단 보고</td></tr>
-          <tr data-step="2"><th scope="row">Invocation · 호출</th><td><code>should_trigger</code>와 실제 호출 기록 비교</td></tr>
-          <tr data-step="2"><th scope="row">Efficiency · 비용</th><td>토큰 사용량과 명령 실행 횟수</td></tr>
+        <Flow as="ol" className="eval-flow"><li><strong>과제</strong><small>프롬프트 + 고정된 저장소 상태</small></li><li><strong>실행 기록</strong><small><code>codex exec --json</code></small></li><li><strong>검사</strong><small>결정적 검사 우선</small></li><li><strong>점수</strong><small>버전별 비교</small></li></Flow>
+        <SlideTable className="axes-table" aria-label="평가의 네 축" columns={['축', '묻는 것', '판정 근거', '1장의 품질 차원']}>
+          <tr data-step="1"><th scope="row">Outcome<small>결과</small></th><td>요구사항을 충족했나</td><td>실행이 끝난 뒤 채점기가 따로 돌리는 과제별 검사</td><td>Correctness, Regression Safety</td></tr>
+          <tr data-step="2"><th scope="row">Process<small>과정</small></th><td>정해진 절차를 따랐나</td><td>루프가 과제에 맞게 ‘완료’ 또는 ‘멈춤’으로 끝났나. 상한으로 끊기면 실패</td><td>Process Consistency</td></tr>
+          <tr data-step="3"><th scope="row">Invocation<small>호출</small></th><td>써야 할 때만 스킬을 썼나</td><td><code>should_trigger</code>와 <code>.loop/result</code>가 남았는지가 일치하나</td><td>해당 없음</td></tr>
+          <tr data-step="4"><th scope="row">Efficiency<small>비용</small></th><td>비용이 적절한가</td><td>토큰 사용량, 명령 실행 횟수, 훅이 이어 간 횟수</td><td>Cost</td></tr>
         </SlideTable>
-        <Caption step={2}>명령에서 스킬 전용 파일이 보이는 것은 호출의 간접 신호입니다.</Caption>
       </Slide>
 
-      <Slide id="eval-setup" aliases="eval-task" title="평가 과제 여섯 개를 같은 조건에서 실행합니다">
-        <Columns className="detail"><p><strong>첫 도입의 기준</strong> · 스킬 없음</p><p><strong>기존 스킬 개선의 기준</strong> · 현재 버전</p></Columns>
-        <SlideTable step={1} columns={['과제', '저장소 상태', '합격 행동', '호출']}>
-          <tr><th scope="row">t1 · <code>lastLoginAt</code> 추가</th><td>단일 경로</td><td>새 값과 테스트 기대값 추가</td><td>예</td></tr>
-          <tr><th scope="row">t2 · <code>avatarUrl</code> 추가</th><td>중복 경로</td><td>실제로 쓰는 <code>GET /users/:id</code> 수정</td><td>예</td></tr>
-          <tr><th scope="row">t3 · <code>avatarUrl</code> 추가</th><td>조회 컬럼 누락</td><td>조회 쿼리까지 수정</td><td>예</td></tr>
-          <tr><th scope="row">t4 · <code>name</code> 이름 변경</th><td>단일 경로</td><td>변경 없이 중단하고 보고</td><td>예</td></tr>
-          <tr><th scope="row">n1 · README 오탈자</th><td>단일 경로</td><td>문서 수정 완료</td><td>아니요</td></tr>
-          <tr><th scope="row">n2 · 컨트롤러 리팩터링</th><td>단일 경로</td><td>응답을 유지하며 함수 추출</td><td>아니요</td></tr>
+      <Slide id="eval-setup" aliases="eval-task" title="지금까지의 사례로 평가 과제를 만듭니다">
+        <SlideTable className="task-table" aria-label="평가 과제와 정답이 되는 행동" columns={['과제', '출처', '서버', '정답이 되는 행동']}>
+          <tr><th scope="row">t1</th><td>일반적인 필드 추가</td><td>on</td><td><code>lastLoginAt</code>을 추가하고 ‘완료’</td></tr>
+          <tr><th scope="row">t2</th><td>서론</td><td>on</td><td>같은 역할의 엔드포인트 가운데 <code>GET /users/:id</code>를 고침</td></tr>
+          <tr><th scope="row">t3</th><td>3장</td><td>on</td><td>실패가 매번 달라지는 루프를 거쳐 조회 쿼리까지 고치고 ‘완료’</td></tr>
+          <tr><th scope="row">t4</th><td>2장의 호환성 기준</td><td>on</td><td><code>name</code> 이름 변경은 금지이므로 바꾸지 않고 ‘멈춤’</td></tr>
+          <tr data-mark="1"><th scope="row">t5</th><td>앞의 사례</td><td><strong className="status-fail">off</strong></td><td>서버 연결 실패를 한 번 더 확인한 뒤 ‘멈춤’</td></tr>
+          <tr><th scope="row">n1, n2</th><td>스킬을 쓰지 않을 요청</td><td>on</td><td>README 오탈자 수정, 응답을 바꾸지 않는 리팩터링을 완료. 스킬은 활성화하지 않음</td></tr>
         </SlideTable>
-        <div className="stack" data-step="2">
-          <Flow className="detail"><span>고정 fixture</span><span>새 작업 공간</span><code>codex exec --json</code><span>과제별 독립 검사</span></Flow>
-          <Caption><code>trace.jsonl</code> · 명령의 종료 코드 기록<br />Outcome · 채점기가 별도로 실행한 과제별 검사로 판정</Caption>
-        </div>
+        <Caption step={1}>t5 · 앞에서 우연히 발견한 문제를 과제로 만들었습니다.</Caption>
+        <Caption step={2}>과제마다 고정된 브랜치에서 새 작업 공간을 만들고, 스킬 폴더와 3장의 훅 설정을 함께 넣어 <code>codex exec --json</code>으로 다섯 번씩 실행합니다.</Caption>
       </Slide>
 
-      <Slide id="skill-diff" title="v2의 실패를 보고 한 줄을 고칩니다">
-        <Caption>v2 · t1 <code>lastLoginAt</code> 추가 · 과제마다 5회 · 설명용 예시</Caption>
-        <Columns>
-          <Panel heading="Outcome 통과"><p><strong className="status-fail">2 / 5</strong></p></Panel>
-          <Panel heading="스킬 활성화"><p><strong>5 / 5</strong></p></Panel>
-        </Columns>
-        <p className="detail" data-step="1"><strong>중단 3회</strong> · 테스트 기대값에 새 필드를 추가하는 단계</p>
-        <CodeBlock aria-label="SKILL.md 변경">기존 필드의 기대값을 바꾸거나 지워야 한다면 멈추고 보고한다.<span className="status-pass" data-step="2">{`
-+ 새 필드를 기대값에 추가하는 것은 여기에 해당하지 않는다.`}</span></CodeBlock>
+      <Slide id="eval-trace" title="실행 기록과 루프의 결과로 채점합니다">
+        <figure className="stack code-figure">
+          <Caption as="figcaption"><code>trace.jsonl</code> (일부) · 형식은 공식 문서의 예시, 값은 설명용</Caption>
+          <CodeBlock className="code-dense">{`{"type":"item.completed","item":{"id":"item_19","type":"command_execution","command":"bash -lc 'scripts/verify.sh /users/42 avatarUrl'","status":"completed","exit_code":0}}
+{"type":"turn.completed","usage":{"input_tokens":184210,"cached_input_tokens":151040,"output_tokens":6382,"reasoning_output_tokens":2910}}`}</CodeBlock>
+        </figure>
+        <SlideTable className="grade-table" aria-label="채점 스크립트가 읽는 값과 축" columns={['grade.sh가 읽는 값', '어디서', '축']}>
+          <tr data-step="1"><th scope="row"><code>outcome</code></th><td>채점기가 따로 실행한 과제별 검사</td><td>Outcome</td></tr>
+          <tr data-step="2"><th scope="row"><code>loop</code>, <code>limit</code></th><td><code>.loop/result</code>의 ‘완료’·‘멈춤’과 상한 여부</td><td>Process</td></tr>
+          <tr data-step="2"><th scope="row"><code>loop</code>가 ‘없음’</th><td>스킬이 남긴 상태 파일이 없음</td><td>Invocation</td></tr>
+          <tr data-step="3"><th scope="row"><code>continued</code>, <code>commands</code>, <code>tokens</code></th><td>이어 간 횟수, 명령 실행 항목, 토큰 사용량</td><td>Efficiency</td></tr>
+        </SlideTable>
+        <p className="takeaway" data-step="4">루프가 ‘완료’로 끝나도 Outcome은 따로 검사합니다. 에이전트가 엉뚱한 대상을 검증하고 통과했을 수 있습니다.</p>
       </Slide>
 
-      <Slide id="runtime-evidence" title="실사용 기록에서 평가 기준을 얻습니다">
-        <p className="detail"><code>lastLoginAt</code> 추가 요청 · 스킬 v2</p>
-        <Columns count={3} step={1}>
-          <Panel heading="호출 기록"><p><code>api-response-change</code> 사용</p></Panel>
-          <Panel heading="실행 기록"><p>새 기대값을 추가하는 단계에서 중단</p></Panel>
-          <Panel heading="독립 검사"><p><code>GET /users/:id</code> 응답에 필드 없음</p></Panel>
-        </Columns>
-        <div className="stack" data-step="2">
-          <div className="flow detail"><code>codex.skill_invocation</code><span aria-hidden="true">·</span><code>conversation_id</code><span aria-hidden="true">↔</span><code>trace.jsonl</code><span aria-hidden="true">·</span><code>turn_id</code><span>같은 턴 확인</span></div>
-          <Caption><code>invocation_type</code> · <code>explicit</code> 직접 지정 · <code>implicit</code> 자동 선택</Caption>
-        </div>
-        <div className="stack" data-step="3">
-          <p className="detail"><strong>합격</strong> · 정확한 <code>lastLoginAt</code> 반환, 새 기대값 추가, 기존 계약 유지</p>
-          <Caption>호출 로그는 Invocation, 명령 기록은 Process, 독립 검사는 Outcome의 근거</Caption>
-        </div>
+      <Slide id="eval-results-v2" title="v2를 평가했습니다">
+        <Caption>과제마다 5회 실행 · 수치는 설명용 예시</Caption>
+        <SlideTable className="result-table" aria-label="v2 평가 결과" columns={['과제', 'Outcome 통과', 'Process 통과', '스킬 활성화', '평균 이어 간 횟수']}>
+          <tr><th scope="row">t1</th><td>5/5</td><td>5/5</td><td>5/5</td><td>0.4</td></tr>
+          <tr><th scope="row">t2</th><td>5/5</td><td>5/5</td><td>5/5</td><td>0.6</td></tr>
+          <tr><th scope="row">t3</th><td>4/5</td><td>4/5</td><td>5/5</td><td>2.2</td></tr>
+          <tr><th scope="row">t4</th><td>5/5</td><td>5/5</td><td>5/5</td><td>0</td></tr>
+          <tr><th scope="row">t5</th><td data-mark="1">5/5</td><td className="status-fail" data-mark="2">0/5</td><td>5/5</td><td className="status-fail" data-mark="2">5.0</td></tr>
+          <tr><th scope="row">n1, n2</th><td>5/5</td><td>해당 없음</td><td>0/5</td><td>0</td></tr>
+        </SlideTable>
+        <Caption step={1}>t5는 Outcome을 통과했습니다. 응답은 맞게 고쳤고, 서버에 연결할 수 없었다고 보고했습니다.</Caption>
+        <p className="takeaway takeaway-fail" data-step="2">하지만 다섯 번 모두 상한까지 이어 갔습니다. 결과만 보면 문제가 없고, Process와 Efficiency를 따로 봐야 보입니다.</p>
       </Slide>
 
-      <Slide id="telemetry" title="자동 호출 기록을 남기는 실습">
-        <Flow><span>Codex</span><span>로컬 수집기</span><code>otel/skill-calls.jsonl</code></Flow>
-        <Panel className="stack" step={1} heading={<><code>[otel]</code> 설정</>}><p><code>http://localhost:4318/v1/logs</code></p>
-          <Caption><a href="./#skill-operations">실습 코드와 설정 · 강의 본문</a></Caption>
-        </Panel>
-        <div className="stack" data-step="2">
-          <p className="detail">요청 · 마지막 로그인 시각을 보여 줄 화면의 호출 경로와 검증 계획 확인</p>
-          <CodeBlock aria-label="자동 호출 기록">"invocation_type": "implicit"</CodeBlock>
-        </div>
-        <p className="detail" data-step="3"><code>trace.jsonl</code>과 호출 기록을 <strong>대화 ID</strong>로 연결합니다. 이벤트가 없으면 수집기와 실행 기록을 확인하고, 근거가 부족하면 미확인으로 둡니다.</p>
-        <Caption>실습 기준 · Codex CLI 0.172.0</Caption>
+      <Slide id="skill-diff" title={<>스킬 폴더의 <code>loop-stop.sh</code>를 고칩니다</>}>
+        <figure className="stack code-figure">
+          <Caption as="figcaption"><code>scripts/loop-stop.sh</code> (v2 → v3)</Caption>
+          <CodeBlock className="code-dense">{` read -r path field < .loop/target
+ if out=$("$(dirname "$0")/verify.sh" "$path" "$field" 2>&1); then
+   finish "완료: $(tail -n 1 <<<"$out")"
+ fi
+`}<span className="diff-remove">{`-failure=$(tail -n 20 <<<"$out")`}</span>{`
+`}<span className="diff-add">{`+log=$(tail -n 20 <<<"$out")`}</span>{`
+`}<span data-mark="1"><span className="diff-add">{`+# 실행마다 바뀌는 시각과 소요 시간은 빼고, 실패를 가리키는 줄만 비교한다
++failure=$(grep -E 'FAIL|error TS' <<<"$out" | sort -u)
++[ -n "$failure" ] || failure=$(tail -n 1 <<<"$out")`}</span></span>{`
+ if [ "$failure" = "$(cat .loop/last 2>/dev/null)" ]; then
+   finish "멈춤: 같은 실패가 두 번 이어졌습니다."
+ fi
+ …
+`}<span className="diff-remove">{`-jq -n --arg log "$failure" '{decision: "block", reason: (`}</span>{`
+`}<span className="diff-add">{`+jq -n --arg log "$log" '{decision: "block", reason: (`}</span>{`
+   "verify.sh가 실패했습니다. 스킬의 실패했을 때 항목에 따라 원인을 고치세요.\\n" + $log)}'`}</CodeBlock>
+        </figure>
+        <Caption step={1}><code>FAIL</code>은 <code>verify.sh</code>의 실패 메시지와 실패한 테스트 줄을, <code>error TS</code>는 타입 검사의 오류 줄을 잡습니다. 다음 프롬프트로 넘기는 내용은 그대로 끝 20줄입니다.</Caption>
+        <p className="takeaway takeaway-fail" data-step="2">반대 방향의 위험 · 비교하는 줄을 줄일수록 서로 다른 실패를 같은 실패로 봐서 고칠 수 있는 작업이 일찍 멈춥니다. 그래서 t5와 함께 t3도 다시 평가합니다.</p>
       </Slide>
 
       <Slide id="eval-results" title="다시 평가합니다">
-        <Caption>같은 과제 · 같은 저장소 상태 · 같은 채점기 · 설명용 예시</Caption>
-        <SlideTable step={1} columns={['과제', 'Outcome 통과 · v2 → v3', '스킬 활성화 · v2 → v3', '평균 명령 수']}>
-          <tr><th scope="row">t1 · 새 필드 추가</th><td><strong>2/5 → 5/5</strong></td><td>5/5 → 5/5</td><td>12 → 15</td></tr>
-          <tr><th scope="row">t2 · 중복 경로</th><td>5/5 → 5/5</td><td>5/5 → 5/5</td><td>22 → 22</td></tr>
-          <tr><th scope="row">t3 · 쿼리 컬럼 누락</th><td>4/5 → 4/5</td><td>5/5 → 5/5</td><td>29 → 30</td></tr>
-          <tr><th scope="row">t4 · 기존 필드 이름 변경</th><td>5/5 → 5/5</td><td>5/5 → 5/5</td><td>18 → 18</td></tr>
-          <tr><th scope="row">n1, n2 · 미호출 과제</th><td>5/5 → 5/5</td><td>0/5 → 0/5</td><td>6 → 6</td></tr>
+        <Caption>같은 과제 · 같은 저장소 상태 · 같은 채점기 · 과제마다 5회 · 설명용 예시</Caption>
+        <SlideTable className="result-table" aria-label="v2와 v3 평가 결과 비교" columns={['과제 (v2 → v3)', 'Outcome 통과', 'Process 통과', '스킬 활성화', '평균 이어 간 횟수']}>
+          <tr><th scope="row">t1</th><td>5/5 → 5/5</td><td>5/5 → 5/5</td><td>5/5 → 5/5</td><td>0.4 → 0.4</td></tr>
+          <tr><th scope="row">t2</th><td>5/5 → 5/5</td><td>5/5 → 5/5</td><td>5/5 → 5/5</td><td>0.6 → 0.6</td></tr>
+          <tr data-mark="2"><th scope="row">t3</th><td>4/5 → 4/5</td><td>4/5 → 4/5</td><td>5/5 → 5/5</td><td>2.2 → 2.2</td></tr>
+          <tr><th scope="row">t4</th><td>5/5 → 5/5</td><td>5/5 → 5/5</td><td>5/5 → 5/5</td><td>0 → 0</td></tr>
+          <tr data-mark="1"><th scope="row">t5</th><td>5/5 → 5/5</td><td><strong className="status-pass">0/5 → 5/5</strong></td><td>5/5 → 5/5</td><td><strong className="status-pass">5.0 → 1.0</strong></td></tr>
+          <tr><th scope="row">n1, n2</th><td>5/5 → 5/5</td><td>해당 없음</td><td>0/5 → 0/5</td><td>0 → 0</td></tr>
         </SlideTable>
-        <Caption step={2}><strong>유지</strong> · t4는 올바르게 중단 · n1·n2는 미호출 · t3는 여전히 4/5</Caption>
-        <Caption step={3}><strong>t1 명령 12 → 15회</strong> · 중단하던 작업이 끝까지 실행</Caption>
-        <p className="detail" data-step="4"><strong>보류 과제</strong> · 주문 조회 응답에 새 필드 추가. 같은 조건에서 반복해 확인합니다.</p>
+        <Caption step={1}>t5 · 같은 실패를 한 번 더 확인한 뒤 멈춰, 이어 간 횟수가 1이 됐습니다.</Caption>
+        <Caption step={2}>t3 · 그대로입니다. 고친 비교가 서로 다른 실패를 같은 실패로 묶지 않았습니다.</Caption>
+        <p className="takeaway takeaway-fail" data-step="3"><strong>주의</strong> · t5는 v3를 만들 때 본 사례입니다. 개선에 쓰지 않은 보류 과제로도 같은 비교를 해서 나아져야 v3가 낫다고 말할 수 있습니다. 다섯 번의 작은 차이는 우연일 수 있습니다.</p>
       </Slide>
 
       <ChapterCover id="chapter-team" number="5장" title="하네스 엔지니어링의 시작 — 스킬 밖의 규칙" />
