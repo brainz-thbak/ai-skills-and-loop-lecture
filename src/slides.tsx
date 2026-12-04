@@ -74,13 +74,13 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
         </Panel>
       </Slide>
 
-      <ChapterCover id="chapter-evidence" number="1장" title="코드를 만들었다는 사실과 잘 만들었다는 증거" />
+      <ChapterCover id="chapter-evidence" number="1장" title="Prove It Works — 보고와 증거" />
 
       <Slide id="endpoint" title="저장소에서 실제로 일어난 일">
         <div className="route-source">
-          <div className="source-file"><span>src/routes.ts · 설명용 예시</span><span>같은 <code>users</code> 테이블 · 별도 조회 코드</span></div>
-          <div className="source-line"><code>router.<span className="syntax-call">get</span>(<span className="syntax-string">'/users/:id'</span>, usersController.<span className="syntax-call">getUser</span>);</code><span className="line-flag" data-step="1">프로필</span></div>
-          <div className="source-line"><code>router.<span className="syntax-call">get</span>(<span className="syntax-string">'/api/v2/users/:id'</span>, usersV2.<span className="syntax-call">getUser</span>);</code><span className="line-flag" data-step="2">Codex</span></div>
+          <div className="source-file"><span>src/routes.ts · 설명용 예시</span><span>라우트 312개 · 같은 <code>users</code> 테이블 · 별도 조회 코드</span></div>
+          <div className="source-line"><code>router.<span className="syntax-call">get</span>(<span className="syntax-string">'/users/:id'</span>, usersController.<span className="syntax-call">getUser</span>);</code><span className="line-flag" data-step="1">프로필 화면 · <code>legacy</code> · @deprecated</span></div>
+          <div className="source-line"><code>router.<span className="syntax-call">get</span>(<span className="syntax-string">'/api/v2/users/:id'</span>, usersV2.<span className="syntax-call">getUser</span>);</code><span className="line-flag" data-step="2">Codex · <code>api/v2</code> 폴더를 따름</span></div>
           <div className="source-line"><code>router.<span className="syntax-call">get</span>(<span className="syntax-string">'/user/profile'</span>, profileController.<span className="syntax-call">getProfile</span>);</code></div>
         </div>
         <Columns className="route-evidence">
@@ -114,79 +114,21 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
         </Columns>
       </Slide>
 
-      <Slide
-        id="coverage"
-        title="대상을 바로잡아도 남는 문제"
-        heading={{ className: 'coverage-heading', note: <code>GET /users/:id</code> }}
-      >
-        <Columns>
-          <Panel className="stack" heading="검사 범위">
-            <div className="stack" data-step="1">
-              <figure>
-                <Caption as="figcaption"><strong>실제 조회</strong> · <code>src/legacy/users.repository.ts</code></Caption>
-                <CodeBlock><span className="syntax-keyword">export async function</span> <span className="syntax-call">findById</span>(id: <span className="syntax-type">string</span>): <span className="syntax-type">Promise</span>&lt;<span className="syntax-type">User</span>&gt;{` {
-  `}<span className="syntax-keyword">const</span> [row] = <span className="syntax-keyword">await</span> db.<span className="syntax-call">query</span>(<span className="syntax-string">'SELECT id, name FROM users WHERE id = $1'</span>{`, [id]);
-  `}<span className="syntax-keyword">return</span> row <span className="syntax-keyword">as</span> <span className="syntax-type">User</span>{`;
-}`}</CodeBlock>
-              </figure>
-              <figure>
-                <Caption as="figcaption"><strong>목을 쓰는 테스트</strong> · <code>src/legacy/users.controller.test.ts</code></Caption>
-                <CodeBlock>vi.<span className="syntax-call">spyOn</span>(userRepository, <span className="syntax-string">'findById'</span>).<span className="syntax-call">mockResolvedValue</span>{`({
-  `}<span className="syntax-property">id</span>: <span className="syntax-string">'42'</span>{`,
-  `}<span className="syntax-property">name</span>: <span className="syntax-string">'Kim'</span>{`,
-  `}<span className="syntax-property">avatarUrl</span>: <span className="syntax-string">'https://cdn.example.com/avatars/42.png'</span>{`,
-});`}</CodeBlock>
-              </figure>
-            </div>
-            <p className="outcome status-fail" data-step="2">실제 서버 응답 <code>avatarUrl: null</code></p>
-          </Panel>
-          <Panel className="stack" heading="회귀">
-            <div className="stack" data-step="3">
-              <figure>
-                <Caption as="figcaption"><strong>응답 매핑 변경</strong> · <code>src/legacy/users.controller.ts</code></Caption>
-                <CodeBlock>   res.<span className="syntax-call">json</span>{`({
-     `}<span className="syntax-property">id</span>{`: user.id,
-`}<span className="diff-remove">-    name: user.name,</span>{`
-`}<span className="diff-add">+    displayName: user.name,</span>{`
-`}<span className="diff-add">+    avatarUrl: user.avatarUrl ?? <span className="syntax-keyword">null</span>,</span>{`
-   });`}</CodeBlock>
-              </figure>
-              <figure>
-                <Caption as="figcaption"><strong>테스트 기대값 변경</strong> · <code>src/legacy/users.controller.test.ts</code></Caption>
-                <CodeBlock><span className="diff-remove">-  expect(body.name).toBe('Kim');</span>{`
-`}<span className="diff-add">+  expect(body.displayName).toBe('Kim');</span></CodeBlock>
-              </figure>
-              <p className="outcome status-fail">기존 계약 <code>name</code></p>
-            </div>
-          </Panel>
-        </Columns>
-      </Slide>
-
       <Slide id="evidence" aliases="proof evidence-report verification-order" title="작업 품질과 품질의 증거">
         <SlideTable className="quality-table" aria-label="처음 보고를 품질의 다섯 차원으로 판정" columns={['차원', '묻는 것', '남은 증거', '판정']}>
-          <tr><th scope="row">요구사항 충족 <small>Correctness</small></th><td>프로필 화면에 이미지가 보이는가</td><td data-step="1">v2 응답만 확인</td><td data-step="1"><strong className="status-fail">실패</strong></td></tr>
-          <tr><th scope="row">기존 기능 보존 <small>Regression Safety</small></th><td>기존 기능이 유지되는가</td><td data-step="2">기존 테스트 통과</td><td data-step="2"><strong className="status-pass">통과</strong></td></tr>
+          <tr><th scope="row">요구사항 충족 <small>Correctness</small></th><td>프로필 화면에 이미지가 보이는가</td><td data-step="1">없음. v2 응답만 확인</td><td data-step="1"><strong className="status-fail">실패</strong></td></tr>
+          <tr><th scope="row">기존 기능 보존 <small>Regression Safety</small></th><td>기존 기능이 유지되는가</td><td data-step="2">142개 테스트 통과</td><td data-step="2"><strong className="status-pass">통과</strong></td></tr>
           <tr><th scope="row">절차 준수 <small>Process Consistency</small></th><td>정해진 절차를 따랐는가</td><td data-step="3">따를 절차가 정해져 있지 않았음</td><td data-step="3">판정 불가</td></tr>
           <tr><th scope="row">재확인 가능성 <small>Verifiability</small></th><td>제3자가 다시 확인할 수 있는가</td><td data-step="4">테스트 로그와 <code>curl</code> 기록</td><td data-step="4"><strong className="status-pass">통과</strong></td></tr>
           <tr><th scope="row">비용 <small>Cost</small></th><td>무엇을 지불했는가</td><td data-step="5">작업 몇 분과 다음 날의 원인 추적</td><td data-step="5">숨은 비용</td></tr>
         </SlideTable>
         <Panel as="section" className="quality-failure" step={6} aria-labelledby="quality-failure-title">
-          <h3 id="quality-failure-title">요구사항 충족이 실패한 이유</h3>
-          <Columns className="quality-failure-paths">
-            <div>
-              <h4>프로필 화면이 호출</h4>
-              <p><code>GET /users/:id</code> · 응답에 <code>avatarUrl</code> 없음</p>
-            </div>
-            <div>
-              <h4>Codex가 수정하고 확인</h4>
-              <p><code>GET /api/v2/users/:id</code> · 응답에 이미지 URL 있음</p>
-            </div>
-          </Columns>
-          <p>v2 응답 기록은 v2에 관한 증거입니다. 프로필 화면의 요구사항은 그 화면이 쓰는 경로에서 확인해야 합니다.</p>
+          <h3 id="quality-failure-title">Verifiability는 통과, Correctness는 실패</h3>
+          <p>증거가 있다는 것과 그 증거가 요구사항을 증명한다는 것은 다른 문제입니다.</p>
         </Panel>
       </Slide>
 
-      <ChapterCover id="chapter-skill" number="2장" title="스킬은 긴 프롬프트보다 작업 프로토콜에 가깝습니다" />
+      <ChapterCover id="chapter-skill" number="2장" title="스킬 != 프롬프트 — 작업 프로토콜로 쓰기" />
 
       <Slide
         id="protocol"
@@ -307,7 +249,7 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
 
       <SkillFilesSlide />
 
-      <ChapterCover id="chapter-loop" number="3장" title="피드백 루프는 단순한 재시도가 아닙니다" />
+      <ChapterCover id="chapter-loop" number="3장" title="피드백 루프 — 실패 진단과 개선" />
 
       <Slide id="loop" title="같은 검사를 세 번 실행합니다">
         <div className="console">
@@ -402,7 +344,7 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
         </Columns>
       </Slide>
 
-      <ChapterCover id="chapter-eval" number="4장" title="스킬의 품질을 평가하려면 독립적인 기준이 필요합니다" />
+      <ChapterCover id="chapter-eval" number="4장" title="스킬이 실패한다면? — 스킬 평가" />
 
       <Slide id="skill-regression" aliases="invocation" title="한 줄이 다음 요청을 멈춰 세웠습니다">
         <p className="flow continuity-rule"><strong>v2</strong> · 기존 필드의 테스트 기대값을 바꾸거나 지워야 통과한다면 바꾸지 말고 보고한다.</p>
@@ -496,7 +438,7 @@ export function Slides({ agenda }: { agenda?: ReactNode }) {
         <p className="detail" data-step="4"><strong>보류 과제</strong> · 주문 조회 응답에 새 필드 추가. 같은 조건에서 반복해 확인합니다.</p>
       </Slide>
 
-      <ChapterCover id="chapter-team" number="5장" title="훅으로 검증을 작업 흐름에 묶습니다" />
+      <ChapterCover id="chapter-team" number="5장" title="하네스 엔지니어링의 시작 — 스킬 밖의 규칙" />
 
       <Slide id="hooks" title="파일을 고치기 직전에 검사합니다">
         <Flow><span>작업 시작</span><strong>파일 수정 직전</strong><span>턴 종료</span></Flow>
