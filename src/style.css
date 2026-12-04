@@ -206,6 +206,19 @@ code:not(pre code) { font:.87em var(--font-mono); color:#1e5862; background:#eaf
 .path-node code { font:inherit; font-family:var(--font-mono); background:none; padding:0; color:inherit; }
 .path-row--req .path-node { background:#fff; border-color:#9fc3b9; }
 .path-arrow { color:#92a5a3; font-size:13px; }
+/* 엔드포인트 그림: 왼쪽 호출한 쪽에서 오른쪽 서버의 엔드포인트로 이어지는 행. 서버 칸은 행끼리 붙여 한 상자로 보이게 한다. */
+.endpoint-figure { display:grid; grid-template-columns:minmax(0,.9fr) 22px minmax(0,1.6fr); background:#fff; border:1px solid var(--hairline); border-radius:6px; padding:28px 18px; margin:18px 0 22px; }
+.endpoint-head, .endpoint-row { display:contents; }
+.endpoint-head span { font-size:9.5px; font-weight:800; letter-spacing:.09em; color:#718b8b; padding-bottom:14px; }
+.endpoint-caller { align-self:center; justify-self:end; text-align:right; font-size:11.5px; font-weight:700; color:#30515a; }
+.endpoint-arrow { align-self:center; text-align:center; color:#92a5a3; font-size:13px; }
+.endpoint-route { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:17px 12px; background:#f0f5f3; border:1px solid #dbe6e3; border-top-width:0; }
+.endpoint-head + .endpoint-row .endpoint-route { border-top-width:1px; border-radius:4px 4px 0 0; }
+.endpoint-row:last-of-type .endpoint-route { border-radius:0 0 4px 4px; }
+.endpoint-route code { font:700 11.5px var(--font-mono); color:#30515a; background:none; padding:0; }
+.endpoint-head span:first-child { text-align:right; }
+.endpoint-row--req .endpoint-caller, .endpoint-row--req .endpoint-arrow { color:#99512f; }
+.endpoint-row--req .endpoint-route { background:#fff; box-shadow:inset 3px 0 0 #c9835f; }
 
 /* 스킬 로딩 단계: 시작 시 메타데이터 → 선택 시 본문 → 필요 시 부속 파일 */
 .tier-figure { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; background:#fff; border:1px solid var(--hairline); border-radius:6px; padding:16px 18px; margin:18px 0 22px; }
