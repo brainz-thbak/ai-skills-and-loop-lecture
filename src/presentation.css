@@ -960,13 +960,6 @@ code { word-break: normal; }
 @media (min-width: 771px) {
   .loop-scene { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
 }
-.diagnosis-table { table-layout: fixed; }
-.diagnosis-table thead th:first-child { width: 36%; }
-.diagnosis-table :is(th, td) { vertical-align: top; padding-block: .55em; }
-.diagnosis-table tbody th { color: var(--accent); }
-.diagnosis-table code { font-size: var(--fs-code); }
-.trace-chain { display: flex; flex-wrap: wrap; gap: .2em .5em; list-style: none; }
-.trace-chain > li + li::before { content: "→"; margin-inline-end: .5em; color: var(--accent); }
 .feedback-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--column-gap); }
 .feedback-lane { display: grid; align-content: start; gap: .5em; min-width: 0; }
 .feedback-lane > ol { display: grid; gap: 1.1em; list-style: none; }

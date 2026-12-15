@@ -304,7 +304,7 @@ $ rg -n "users/:id|user/profile" src/routes.ts
         <p className="takeaway takeaway-fail" data-step="3">서론과 같은 실수는 없었습니다. 그런데 5단계의 <code>verify.sh</code>가 실패합니다.</p>
       </Slide>
 
-      <Slide id="loop" aliases="loop-elements" title="실패 메시지를 따라간 세 번의 시도">
+      <Slide id="loop" aliases="loop-elements diagnosis diagnosis-steps" title="실패 메시지를 따라간 세 번의 시도">
         <div className="loop-scene">
           <div className="loop-diagram" aria-label="목표에서 코드 변경, verify.sh로 이어지고 실패하면 진단을 거쳐 다시 코드 변경으로, 통과하면 종료로 가는 루프">
             <p className="loop-node loop-goal"><small>목표</small><span><code>GET /users/:id</code>로 <code>verify.sh</code> 통과</span></p>
@@ -341,34 +341,6 @@ $ rg -n "users/:id|user/profile" src/routes.ts
             </ol>
           </div>
         </div>
-      </Slide>
-
-      <Slide id="diagnosis" aliases="diagnosis-steps" title="실패 메시지로 진단합니다">
-        <SlideTable className="diagnosis-table" aria-label="진단의 네 단계를 시도 2에 적용한 과정" columns={['단계', '시도 2에서']}>
-          <tr data-step="1">
-            <th scope="row">1. 어느 검사가 실패했는지 구분</th>
-            <td><span className="status-pass">타입 검사 통과</span> · <span className="status-pass">테스트 통과</span> · <span className="status-fail">실제 응답 확인에서 실패</span></td>
-          </tr>
-          <tr data-step="2">
-            <th scope="row">2. 통과한 검사로 범위 좁히기</th>
-            <td>테스트가 목으로 대신한 저장소 계층부터 의심</td>
-          </tr>
-          <tr data-step="3">
-            <th scope="row">3. 값이 어디서 오는지 직접 확인</th>
-            <td>
-              <ol className="trace-chain">
-                <li>응답 <code>avatarUrl: null</code></li>
-                <li>컨트롤러 <code>user.avatarUrl ?? null</code></li>
-                <li className="status-fail">저장소 <code>SELECT id, name FROM users</code></li>
-                <li>DB에는 값이 있음</li>
-              </ol>
-            </td>
-          </tr>
-          <tr data-step="4">
-            <th scope="row">4. 같은 검사로 다시 확인</th>
-            <td><code>SELECT</code>에 <code>avatar_url</code> 추가 후 <code>verify.sh</code> 재실행 → <strong className="status-pass">OK</strong> (시도 3)<br /><span className="muted">그대로면 되돌리고 3으로. 또 같으면 멈추고 보고</span></td>
-          </tr>
-        </SlideTable>
       </Slide>
 
       <Slide id="auto-loop" aliases="auto-loop-needs" title="끝낼지를 바깥에서 판정합니다">
