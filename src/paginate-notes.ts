@@ -206,7 +206,11 @@ function paginateSection(section: HTMLElement, addSheet: () => HTMLElement): voi
 
 export function fitSheets(sheetsEl: HTMLElement): void {
   const available = sheetsEl.parentElement?.clientWidth ?? SHEET_PX;
-  sheetsEl.style.setProperty('--sheet-zoom', Math.min(1, available / SHEET_PX).toFixed(4));
+  const scale = Math.min(1, available / SHEET_PX);
+  // 줄인 크기로 글자를 다시 배치하면 줄바꿈이 쪽 나눔 때와 달라져 시트가 넘친다. 배치는 그대로 두고 그림만 줄인다.
+  // transform 은 차지하는 높이를 줄이지 않으므로 줄어든 만큼 아래 여백을 당긴다.
+  sheetsEl.style.setProperty('--sheet-scale', scale.toFixed(4));
+  sheetsEl.style.setProperty('--sheet-shrink', `${((scale - 1) * sheetsEl.offsetHeight).toFixed(1)}px`);
 }
 
 // 글꼴이 준비된 시점에 실제 레이아웃을 재서 원고를 A4 시트로 나눈다.
