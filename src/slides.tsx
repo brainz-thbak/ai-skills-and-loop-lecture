@@ -719,7 +719,7 @@ $ rg -n "users/:id|user/profile" src/routes.ts
 
       <ChapterCover id="chapter-conclusion" title="결론" />
 
-      <Slide id="recap" aliases="two-loops start" title="서론의 장면에 대해 각 장이 한 일">
+      <Slide id="recap" aliases="two-loops start closing" title="서론의 장면에 대해 각 장이 한 일">
         <SlideTable className="recap-table" aria-label="각 장이 서론의 장면에 대해 한 일과 남긴 것" columns={['장', '서론의 장면에 대해 한 일', '남긴 것']}>
           <tr data-step="1"><th scope="row">1장</th><td>보고와 증거를 나누고, 증거가 무엇을 증명하는지 따졌다</td><td>다섯 가지 품질 기준과 판정</td></tr>
           <tr data-step="2"><th scope="row">2장</th><td>대상을 정하는 순서를 작업 프로토콜로 남겼다</td><td><code>SKILL.md</code>, <code>verify.sh</code></td></tr>
@@ -732,24 +732,6 @@ $ rg -n "users/:id|user/profile" src/routes.ts
           <li><strong>평가</strong><small>그 방법이 결과를 낫게 하는지 확인</small></li>
           <li><strong>피드백 루프</strong><small>드러난 차이를 다음 행동과 다음 스킬에 반영</small></li>
         </Flow>
-      </Slide>
-
-      <Slide id="closing" title="팀의 반복 업무 하나에서 시작합니다">
-        <div className="stack">
-          <div className="closing-examples detail"><span>API 응답 변경</span><span>의존성 업데이트</span><span>릴리스 점검</span></div>
-          <Flow as="ol" className="detail" step={1}><li>과제 5~10개와 합격 기준</li><li>스킬 없는 기준선</li><li>최소 스킬 평가</li><li>반복 실패를 맞는 곳에 · 판단은 스킬, 매번 지킬 검사는 훅과 CI, 저장소의 사실은 <code>AGENTS.md</code></li><li>보류 과제 확인</li></Flow>
-          <p className="takeaway" data-step="2">목적은 스킬 도입이 아닙니다. 어떤 작업은 스킬보다 테스트 하나를 더하는 편이 낫고, 어떤 작업은 절차를 표준화할수록 비용이 줄어듭니다. 어느 쪽인지는 평가 결과가 정하게 합니다.</p>
-          <ul className="detail split" data-step="3">
-            <li>스킬이 필요한 요청과 필요하지 않은 요청을 구분했는가?</li>
-            <li>완료 기준을 고친 코드가 아니라 요구사항과 그 소비자 쪽에서 정했는가?</li>
-            <li>결과와 과정에 각각 확인할 수 있는 판정 기준이 있는가?</li>
-            <li>실행하지 않은 검사를 실행했다고 보고하지 않는가?</li>
-            <li>같은 실패가 반복될 때 멈추고 사람에게 넘기는 조건이 있는가?</li>
-            <li>스킬을 바꾼 뒤 같은 조건의 여러 과제로, 그리고 개선에 쓰지 않은 과제로 다시 평가했는가?</li>
-            <li>매번 지켜야 할 검사가 스킬에만 적혀 있지 않은가?</li>
-          </ul>
-          <Caption step={4}>찾을 수 있는 정보 · 실행할 수 있는 검사 · 관찰할 수 있는 실패 · 근거를 보여 주는 보고</Caption>
-        </div>
       </Slide>
 
       <ChapterCover id="chapter-skill-sets" title="예시 스킬 셋 — gstack과 pstack" />

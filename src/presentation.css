@@ -213,7 +213,6 @@ button:disabled { opacity: .4; cursor: default; }
 code, kbd { font-family: var(--font-family-code); font-size: inherit; }
 code { word-break: normal; }
 .lead { font-weight: var(--font-weight-strong); }
-.detail { font-size: var(--fs-body); color: var(--ink); }
 .caption, .muted { color: var(--muted); }
 .caption { font-size: var(--fs-aux); line-height: var(--line-height-caption); }
 .caption strong { color: var(--ink); }
@@ -856,7 +855,7 @@ code { word-break: normal; }
   white-space: nowrap;
 }
 
-.panel ol, .panel ul, ul.detail { padding-inline-start: 1.15em; }
+.panel ol, .panel ul { padding-inline-start: 1.15em; }
 
 /* 3장 이후 공통 요소 */
 .lead-line { color: var(--muted); font-size: var(--fs-body); }
@@ -1022,14 +1021,6 @@ code { word-break: normal; }
 .judge-table thead th:first-child { width: 40%; }
 .judge-table thead th:nth-child(2) { width: 27%; }
 .judge-table td:last-child { color: var(--muted); }
-.closing-examples { display: flex; flex-wrap: wrap; gap: var(--column-gap); }
-.closing-examples > span {
-  flex: 1 1 9rem;
-  padding: .65em .8em;
-  border-block: 1px solid var(--line);
-  background: var(--soft);
-  font-weight: var(--font-weight-emphasis);
-}
 
 .presentation-ready [data-visible="false"] { visibility: hidden; opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
