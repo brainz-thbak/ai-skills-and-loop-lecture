@@ -386,24 +386,6 @@ $ rg -n "users/:id|user/profile" src/routes.ts
         </figure>
       </Slide>
 
-      <Slide id="loop-state" title="스킬이 훅에 상태를 넘깁니다">
-        <p className="lead-line">훅은 무엇을 검증할지 모릅니다. 대상은 스킬의 1단계에서 정해지므로, 스킬이 그 결과를 파일에 남깁니다.</p>
-        <figure className="stack code-figure">
-          <Caption as="figcaption"><code>SKILL.md</code> 변경</Caption>
-          <CodeBlock>{` 5. scripts/verify.sh <경로> <필드>를 실행한다. <경로>는 1의 엔드포인트에
-    <필드> 값이 있는 데이터의 id를 넣은 것이다.
-`}<span className="diff-add">{`+   실행하기 전에 <경로>와 <필드>를 .loop/target에 한 줄로 적는다.`}</span>{`
- 
- ## 실패했을 때
- - 1에서 호출 지점을 찾지 못하면 추측해서 고르지 말고 멈추고 보고한다.
- - 5가 실패하면 대상 엔드포인트를 바꾸지 말고 원인을 고친다.
-`}<span className="diff-add">{`+- 멈추고 보고할 때는 그 이유를 .loop/blocked에 적는다.`}</span>{`
-`}<span className="diff-add">{`+
-+## 작업 중에 실행하지 않는 파일
-+- scripts/loop-stop.sh는 턴이 끝날 때 Stop 훅이 실행한다.`}</span></CodeBlock>
-        </figure>
-      </Slide>
-
       <Slide id="loop-files" title="훅이 실행할 스크립트도 스킬 폴더에 둡니다">
         <figure className="stack code-figure">
           <Caption as="figcaption">저장소 루트 (일부)</Caption>
@@ -423,6 +405,24 @@ $ rg -n "users/:id|user/profile" src/routes.ts
         </figure>
         <Caption step={1}><code>loop-stop.sh</code>는 이 스킬의 상태 파일과 <code>verify.sh</code>에 맞춰 동작합니다. 스킬을 설치하면 함께 설치되고, 스킬이 바뀌면 함께 바뀝니다.</Caption>
         <Caption step={3}>훅의 입력 <code>stop_hook_active</code>는 참과 거짓뿐이라, 이어 간 횟수는 훅이 <code>count</code>에 셉니다.</Caption>
+      </Slide>
+
+      <Slide id="loop-state" title="스킬이 훅에 상태를 넘깁니다">
+        <p className="lead-line">훅은 무엇을 검증할지 모릅니다. 대상은 스킬의 1단계에서 정해지므로, 스킬이 그 결과를 파일에 남깁니다.</p>
+        <figure className="stack code-figure">
+          <Caption as="figcaption"><code>SKILL.md</code> 변경</Caption>
+          <CodeBlock>{` 5. scripts/verify.sh <경로> <필드>를 실행한다. <경로>는 1의 엔드포인트에
+    <필드> 값이 있는 데이터의 id를 넣은 것이다.
+`}<span className="diff-add">{`+   실행하기 전에 <경로>와 <필드>를 .loop/target에 한 줄로 적는다.`}</span>{`
+ 
+ ## 실패했을 때
+ - 1에서 호출 지점을 찾지 못하면 추측해서 고르지 말고 멈추고 보고한다.
+ - 5가 실패하면 대상 엔드포인트를 바꾸지 말고 원인을 고친다.
+`}<span className="diff-add">{`+- 멈추고 보고할 때는 그 이유를 .loop/blocked에 적는다.`}</span>{`
+`}<span className="diff-add">{`+
++## 작업 중에 실행하지 않는 파일
++- scripts/loop-stop.sh는 턴이 끝날 때 Stop 훅이 실행한다.`}</span></CodeBlock>
+        </figure>
       </Slide>
 
       <Slide id="loop-hook" title={<><code>loop-stop.sh</code>는 이렇게 판정합니다</>}>
